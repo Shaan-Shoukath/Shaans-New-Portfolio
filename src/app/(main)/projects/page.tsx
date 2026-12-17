@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { PageShell } from "@/components/layout/PageShell";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Projects } from "@/components/sections/Projects";
+import { Repos } from "@/components/sections/Repos";
 import { getPortfolioContent } from "@/lib/content";
 import { getGitHubStats } from "@/lib/github";
 import { breadcrumbJsonLd, createPageMetadata } from "@/lib/seo";
@@ -20,7 +21,8 @@ export default async function ProjectsPage() {
   return (
     <PageShell>
       <JsonLd data={breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Projects", path: "/projects" }])} />
-      <Projects projects={projects} level="h1" github={github} />
+      <Projects projects={projects} level="h1" />
+      <Repos projects={projects} github={github} numbered={false} />
     </PageShell>
   );
 }

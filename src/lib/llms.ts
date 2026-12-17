@@ -1,7 +1,8 @@
-import { profile, projectExtras, socialLinks, workProducts } from "@/content/site";
+import { profile, socialLinks, workProducts } from "@/content/site";
 import { excerpt } from "@/lib/blog";
 import { getPortfolioContent, getPublishedBlogs, isCurrent } from "@/lib/content";
 import { getGitHubStats } from "@/lib/github";
+import { getProjectEntries, projectPath, slugify } from "@/lib/projects";
 import { SITE_UPDATED, siteConfig } from "@/lib/seo";
 import type { Experience } from "@/lib/types";
 
@@ -17,7 +18,7 @@ function role(e: Experience) {
  * "## Optional". The full variant inlines every detail as quotable prose.
  */
 export async function buildLlmsTxt(full: boolean) {
-  const [c, gh, posts] = await Promise.all([getPortfolioContent(), getGitHubStats(), getPublishedBlogs()]);
+  const [c, gh, posts, entries] = await Promise.all([getPortfolioContent(), getGitHubStats(), getPublishedBlogs(), getProjectEntries()]);
   const u = siteConfig.url;
   const lines: string[] = [];
   lines.push(`# ${siteConfig.name}`, "");
@@ -46,25 +47,29 @@ export async function buildLlmsTxt(full: boolean) {
   lines.push(`- [Skills](${u}/skills): engineering domains and tools`);
   lines.push(`- [Contact](${u}/contact): email and collaboration`, "");
 
+  const pageFor = (title: string) => {
+    const e = entries.find((x) => x.slug === slugify(title));
+    return e ? `${u}${projectPath(e.slug)}` : undefined;
+  };
   lines.push("## Work experience", "");
   for (const e of c.work) {
     lines.push(`- ${role(e)}`);
     if (full && e.description) lines.push(`  ${e.description}`);
     const products = workProducts[e.company] ?? [];
-    if (products.length) lines.push(`  Products: ${products.map((p) => (p.url ? `[${p.name}](${p.url})` : p.name)).join(", ")}`);
+    if (products.length) lines.push(`  Products: ${products.map((p) => (p.url ? `[${p.name}](${pageFor(p.name) ?? p.url})` : p.name)).join(", ")}`);
   }
   lines.push("", "## Community", "");
   for (const e of c.community) {
     lines.push(`- ${role(e)}`);
     if (full && e.description) lines.push(`  ${e.description}`);
   }
+  // Each project links its page on this site (facts + FAQ), then its own live/code links.
   lines.push("", "## Projects", "");
-  for (const p of c.projects) {
-    const link = p.live_url ?? p.github_url;
-    const role = projectExtras(p).role;
-    const desc = `${role ? ` (my role: ${role})` : ""}${p.description ? `: ${p.description}` : ""}`;
-    lines.push(link ? `- [${p.title}](${link})${desc}` : `- ${p.title}${desc}`);
-    if (full && p.tech_stack.length) lines.push(`  Stack: ${p.tech_stack.join(", ")}`);
+  for (const p of entries) {
+    const role = p.role ? ` (Shaan's role: ${p.role})` : "";
+    lines.push(`- [${p.title}](${u}${projectPath(p.slug)})${role}: ${p.summary}`);
+    if (p.links.length) lines.push(`  Links: ${p.links.map((l) => `[${l.label}](${l.url})`).join(", ")}`);
+    if (full && p.stack.length) lines.push(`  Stack: ${p.stack.join(", ")}`);
   }
   if (gh?.top.length) {
     lines.push("", "## Most active open-source repos", "");

@@ -5,6 +5,7 @@ import { Contact } from "@/components/sections/Contact";
 import { DomainsStory } from "@/components/sections/DomainsStory";
 import { Hero } from "@/components/sections/Hero";
 import { Projects } from "@/components/sections/Projects";
+import { Repos } from "@/components/sections/Repos";
 import { Statement } from "@/components/sections/Statement";
 import { WorkCases } from "@/components/sections/WorkCases";
 import { Writing } from "@/components/sections/Writing";
@@ -44,7 +45,8 @@ export default async function HomePage() {
       </div>
       <WorkCases items={content.work} />
       <CommunityLog items={content.community} />
-      <Projects projects={content.projects} github={github} />
+      <Projects projects={content.projects} />
+      <Repos projects={content.projects} github={github} />
       {/* Hidden until the first post is published: no "coming soon" on the home page. */}
       {posts.length > 0 && <Writing posts={posts} limit={3} />}
       <Contact />

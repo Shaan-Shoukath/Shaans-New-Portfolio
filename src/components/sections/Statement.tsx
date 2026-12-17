@@ -8,7 +8,7 @@ type Role = { role: string; org: string; since: string };
 export function Statement({ text, now }: { text: string; now: Role[] }) {
   return (
     <section className="statement" aria-labelledby="statement-title">
-      <SectionHead id="statement" label="About" title="Hi, I'm Shaan" lede="Software, hardware and the communities that build them." />
+      <SectionHead id="statement" label="01 / About" title="Hi, I'm Shaan" lede="Software, hardware and the communities that build them." />
       <div className="statement__grid">
         <div className="statement__now" data-reveal>
           <p className="statement__now-title">Currently</p>

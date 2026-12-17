@@ -70,7 +70,9 @@ export function MotionRuntime() {
             ease: "expo.out",
             stagger: 0.028,
           })
-          .from([".hero__name", ".hero__desc"], { y: 24, autoAlpha: 0, duration: 1, ease: "expo.out", stagger: 0.12 }, 0.2)
+          // Slide only, no fade: the brief is the LCP element, and an opacity-0 start would
+          // delay LCP until the fade ends (measured 3.6s on a repeat visit).
+          .from([".hero__name", ".hero__desc"], { y: 24, duration: 1, ease: "expo.out", stagger: 0.12 }, 0.2)
           .from(".point-stage", { autoAlpha: 0, scale: 1.04, duration: 1.8, ease: "power2.out" }, 0.1);
 
         const play = () => tl.play();
@@ -153,6 +155,21 @@ export function MotionRuntime() {
           toggleClass: { targets: root, className: "theme-light" },
         });
       }
+
+      // ── Unfolding a role row changes the page height; the pinned gallery and
+      // theme trigger below it must re-measure. "toggle" doesn't bubble, so capture. ──
+      let refreshTimer = 0;
+      const onToggle = (e: Event) => {
+        if (!(e.target instanceof HTMLDetailsElement)) return;
+        window.clearTimeout(refreshTimer);
+        // After the open/close transition (0.4s) settles.
+        refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 450);
+      };
+      document.addEventListener("toggle", onToggle, true);
+      cleanups.push(() => {
+        document.removeEventListener("toggle", onToggle, true);
+        window.clearTimeout(refreshTimer);
+      });
 
       // ── Decode-scramble for mono labels as they arrive ──
       gsap.utils.toArray<HTMLElement>("[data-scramble]").forEach((el) => {

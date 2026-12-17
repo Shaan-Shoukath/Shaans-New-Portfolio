@@ -1,20 +1,23 @@
-import { SectionHead } from "./SectionHead";
 import { isCurrent } from "@/lib/content";
 import type { Experience } from "@/lib/types";
-import { RoleCard, RoleList } from "./RoleBlocks";
+import { Ledger } from "./Ledger";
+import { RoleRows } from "./RoleBlocks";
 
 export function CommunityLog({ items }: { items: Experience[] }) {
-  const current = items.filter(isCurrent);
-  const past = items.filter((e) => !isCurrent(e));
+  const ordered = [...items.filter(isCurrent), ...items.filter((e) => !isCurrent(e))];
+  const now = items.filter(isCurrent).length;
   return (
-    <section id="community" className="band band--community" aria-labelledby="community-title">
-      <SectionHead id="community" label="Community" title="Where I give back" lede="Running hardware at TinkerSpace, organizing Maker Faire Kochi, and the events and campus teams along the way." />
-      <div className="rgrid">
-        {current.map((e) => (
-          <RoleCard key={e.id} e={e} />
-        ))}
-      </div>
-      <RoleList items={past} title="Earlier" />
-    </section>
+    <Ledger
+      id="community"
+      index="03"
+      label="Community"
+      title="Where I give back"
+      lede="Running hardware at TinkerSpace, organizing Maker Faire Kochi, and the events and campus teams along the way."
+      count={`${items.length} roles · ${now} active`}
+      className="band--community"
+    >
+      {/* Only the lead role starts unfolded, so the list stays scannable. */}
+      <RoleRows items={ordered} isOpen={(e) => e === ordered[0] && isCurrent(e)} />
+    </Ledger>
   );
 }

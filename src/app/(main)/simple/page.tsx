@@ -162,7 +162,7 @@ export default async function SimplePage() {
         <Chapter slug="built" number={3} title="Things I built on my own time" lede="Open-source and side builds, mostly for the communities I'm part of.">
           {featured.map((p) => {
             const { image, role } = projectExtras(p);
-            const screenshot = p.image_url ?? image;
+            const screenshot = image ?? p.image_url;
             const meta = [role, ...p.tech_stack].filter(Boolean).join(" · ");
             return (
               <article key={p.id} className="simple-role">

@@ -22,7 +22,8 @@ const instrumentSerif = Instrument_Serif({
   variable: "--font-serif",
   subsets: ["latin"],
   weight: "400",
-  style: ["normal", "italic"],
+  // Only the italic is ever used (accent words, hero name, domain list); the upright file was dead weight.
+  style: "italic",
   display: "swap",
 });
 
