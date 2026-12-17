@@ -5,7 +5,7 @@ import { Contact } from "@/components/sections/Contact";
 import { breadcrumbJsonLd, createPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = createPageMetadata({
-  title: "Contact",
+  title: "Contact: work, freelance and collaborations",
   description:
     "Contact Shaan Shoukath in Kochi, Kerala for backend engineering, solution architecture, freelance projects, collaborations or full-time roles.",
   path: "/contact",

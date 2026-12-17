@@ -339,6 +339,76 @@ export function projectExtras(p: Pick<Project, "id" | "title">): { image?: strin
   return projectMeta[p.id] ?? projectMeta[fallbackProjects.find((f) => f.title.toLowerCase() === p.title.toLowerCase())?.id ?? ""] ?? {};
 }
 
+/**
+ * Search copy per project page, keyed by slug: a descriptive headline for the <title>
+ * (kept under ~48 characters) and a one-sentence direct answer ("X is …", ≤160) that is the
+ * meta description, the page's opening line and the FAQ's first answer. Facts only from the
+ * descriptions above. `prose` names the thing in a sentence when the title alone reads badly.
+ */
+export const projectCopy: Record<string, { headline: string; answer: string; prose?: string }> = {
+  "spaceworks": {
+    headline: "SpaceWorks: open-source makerspace software",
+    answer: "SpaceWorks is Shaan Shoukath's open-source, self-hosted makerspace manager: inventory, QR tool lending, 3D-print requests and events, with Android and iOS apps.",
+  },
+  "makerfaire-in": {
+    headline: "makerfaire.in: the Maker Faire Kochi website",
+    answer: "makerfaire.in is the website for Maker Faire Kochi, Kerala's first Maker Faire (5–6 February 2027), built by Shaan Shoukath with interactive three.js chapters.",
+  },
+  "arkairo": {
+    headline: "Arkairo: autonomous survey and spray drones",
+    answer: "Arkairo is a pair of autonomous ROS 2 and ArduPilot drones by Shaan Shoukath: one surveys a field and finds diseased patches with OpenCV, the other sprays them.",
+  },
+  "lmusic": {
+    headline: "LMusic: local-first Android music player",
+    answer: "LMusic is a local-first music player for Android and Wear OS with an in-file tag editor and MusicBrainz autofill, co-owned by Shaan Shoukath at Kunj Company.",
+  },
+  "spaceworks-workspace": {
+    headline: "SpaceWorks Workspace: self-hosted workspace",
+    answer: "SpaceWorks Workspace is a self-hosted workspace for maker organisations: projects, kanban, chat, docs, finance, monitoring and a permission-aware AI assistant.",
+  },
+  "spaceworks-events": {
+    headline: "SpaceWorks Events: makerspace event platform",
+    answer: "SpaceWorks Events is a self-hosted event platform for makerspaces: registration, live QR tickets, offline check-in, ID cards and badges, built with Abhiram NJ.",
+  },
+  "spaceworks-standalone-apps": {
+    headline: "SpaceWorks apps: Inventory, Machines, Bookings",
+    answer: "The SpaceWorks standalone apps are Inventory, Machines, Bookings and Organization, each split out of SpaceWorks as its own open-source, multi-space app.",
+  },
+  "makerspace-inventory-hub": {
+    headline: "Makerspace Inventory Hub: React lending tracker",
+    answer: "Makerspace Inventory Hub is a React and TypeScript inventory and lending tracker for makerspaces by Shaan Shoukath, and an early step toward SpaceWorks.",
+  },
+  "fruiteforest": {
+    headline: "FruiteForest: Flutter app with BLoC",
+    answer: "FruiteForest is a Flutter app by Shaan Shoukath, written in Dart and structured with the BLoC architecture, which keeps business logic apart from the UI.",
+  },
+  "tinkerbluds": {
+    headline: "Tinkerbluds: Earth Engine geospatial API",
+    answer: "Tinkerbluds is a geospatial analysis service by Shaan Shoukath: Google Earth Engine analysis written in Python and served through a FastAPI API.",
+  },
+  "mixroutes": {
+    headline: "Mixroutes: multimodal trip planner",
+    answer: "Mixroutes is Lascade's trip planner that searches trains, buses, metro, ferries, flights and cabs at once; Shaan Shoukath built its routing algorithm.",
+  },
+  "esim-platform": {
+    headline: "eSIM platform: Simline, SignalSide, eSIM70",
+    answer: "Lascade's eSIM platform is the one backend behind three travel eSIM stores (Simline, SignalSide, eSIM70) for 150+ countries, built by Shaan Shoukath.",
+    prose: "Lascade's eSIM platform",
+  },
+  "flight-dada": {
+    headline: "Flight Dada: flight deals app for Android",
+    answer: "Flight Dada is Lascade's flight deals app with AI deal scores and price-drop alerts; Shaan Shoukath built its fare scraper and backend services.",
+  },
+  "lno360": {
+    headline: "LNO360: cable TV and broadband billing",
+    answer: "LNO360 is LNO Technologies' billing and operations platform for cable TV and broadband operators in Kerala, used by 50+ operators and 50,000+ households.",
+  },
+  "lno-connection": {
+    headline: "LNO Connection: field collection app",
+    answer: "LNO Connection is LNO Technologies' Android app for field staff: collection routes, customer search, cash and UPI collection, and it works offline.",
+  },
+};
+
 /** Screenshots for products I ship at work, keyed by product name. */
 export const productImages: Record<string, string> = {
   Mixroutes: img("mixroutes.webp"),

@@ -18,19 +18,13 @@ export async function generateStaticParams() {
 
 type Params = { params: Promise<{ slug: string }> };
 
-/** First sentence, trimmed to a search-snippet length. */
-function snippet(text: string) {
-  const first = text.match(/^.*?[.!?](\s|$)/)?.[0]?.trim() ?? text;
-  return first.length > 158 ? `${first.slice(0, 155).replace(/\s+\S*$/, "")}…` : first;
-}
-
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const e = (await getProjectEntries()).find((x) => x.slug === slug);
   if (!e) return {};
   return createPageMetadata({
-    title: e.isProduct ? `${e.title}, shipped at ${e.company}` : `${e.title}: project`,
-    description: `${snippet(e.summary)} ${e.isProduct ? `Built by Shaan Shoukath at ${e.company}.` : "By Shaan Shoukath."}`.trim(),
+    title: e.headline,
+    description: e.answer,
     path: projectPath(e.slug),
     image: e.image,
     keywords: [e.title, ...e.stack, ...(e.company ? [e.company] : []), "Shaan Shoukath"],
@@ -80,8 +74,9 @@ export default async function ProjectPage({ params }: Params) {
         <header className="case__head">
           <p className="case__kind">{e.kind}</p>
           <h1 id="case-title" className="case__title">{e.title}</h1>
-          {/* The summary is the direct answer: search snippets and AI answers quote it. */}
-          <p className="case__lede">{e.summary}</p>
+          {/* The direct answer ("X is …") opens the page: search snippets and AI answers quote it. */}
+          <p className="case__lede">{e.answer}</p>
+          {e.summary && e.summary !== e.answer && <p className="case__summary">{e.summary}</p>}
           {e.links.length > 0 && (
             <div className="case__links">
               {e.links.map((l, n) => (

@@ -10,9 +10,9 @@ import { breadcrumbJsonLd, createPageMetadata } from "@/lib/seo";
 export const revalidate = 3600;
 
 export const metadata: Metadata = createPageMetadata({
-  title: "Projects",
+  title: "Projects: open source, drones and shipped apps",
   description:
-    "Projects by Shaan Shoukath: SpaceWorks makerspace software, makerfaire.in, Arkairo autonomous drones, LMusic, plus eSIM and ISP billing products shipped at work.",
+    "Projects by Shaan Shoukath: SpaceWorks makerspace software, makerfaire.in, Arkairo drones, LMusic, and the eSIM and ISP billing products he ships at work.",
   path: "/projects",
 });
 

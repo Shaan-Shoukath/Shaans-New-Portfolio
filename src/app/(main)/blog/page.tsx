@@ -9,7 +9,7 @@ import { absoluteUrl, breadcrumbJsonLd, createPageMetadata, siteConfig } from "@
 export const revalidate = 3600;
 
 export const metadata: Metadata = createPageMetadata({
-  title: "Blog",
+  title: "Blog: notes on backend, AI and hardware",
   description:
     "Articles and notes from Shaan Shoukath on software engineering, backend systems, AI, IoT, drones and building products.",
   path: "/blog",

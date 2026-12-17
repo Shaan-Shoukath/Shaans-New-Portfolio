@@ -9,7 +9,7 @@ import { SITE_UPDATED, breadcrumbJsonLd, createPageMetadata, siteConfig } from "
 export const revalidate = 3600;
 
 export const metadata: Metadata = createPageMetadata({
-  title: "About",
+  title: "About: backend engineer and maker in Kochi",
   description:
     "Who is Shaan Shoukath? Backend engineer at Lascade (since May 2026), solution architect at LNO Technologies, TinkerHub hardware manager, Kochi, India.",
   path: "/about",

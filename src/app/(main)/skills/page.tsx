@@ -8,9 +8,9 @@ import { breadcrumbJsonLd, createPageMetadata } from "@/lib/seo";
 export const revalidate = 3600;
 
 export const metadata: Metadata = createPageMetadata({
-  title: "Skills",
+  title: "Skills: backend, apps, drones, AI and IoT",
   description:
-    "Shaan Shoukath's skills: backend (Python, Django, Node.js, PostgreSQL), web and mobile apps, drones and robotics (ROS 2, ArduPilot), AI and ML, IoT and embedded.",
+    "Shaan Shoukath's skills: backend (Python, Django, Node.js, PostgreSQL), web and mobile apps, drones (ROS 2, ArduPilot), AI and ML, IoT and embedded.",
   path: "/skills",
 });
 
