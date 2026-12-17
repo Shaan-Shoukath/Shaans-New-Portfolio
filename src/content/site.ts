@@ -208,7 +208,7 @@ export const fallbackProjects: Project[] = [
       "Open-source, self-hosted makerspace manager that started at TinkerSpace: a public catalog, QR tool lending with photo handovers, 3D-print requests, events and an audit trail, with native Android and iOS apps. One install can host many makerspaces.",
     tech_stack: ["Django", "React", "Celery", "Kotlin", "SwiftUI"],
     github_url: "https://github.com/SpaceWorks-Labs/SpaceWorks",
-    live_url: "https://spaceworks-labs.github.io/SpaceWorks-Labs-Website/",
+    live_url: "https://spaceworkslabs.tech",
     featured: true,
     order_index: 0,
   }),
@@ -323,13 +323,18 @@ const IMG_BASE = process.env.NEXT_PUBLIC_SUPABASE_URL
 const img = (file: string) => `${IMG_BASE}/${file}`;
 
 export const projectMeta: Record<string, { image?: string; role?: string }> = {
-  spaceworks: { image: img("spaceworks.webp"), role: "Creator & maintainer" },
+  // Versioned and served from /public so a new capture replaces the admin upload (old file: spaceworks.webp in Storage).
+  spaceworks: { image: "/projects/spaceworks-v2.webp", role: "Creator & maintainer" },
   makerfaire: { image: img("makerfaire.webp"), role: "Built it · core organizer" },
   arkairo: { image: img("arkairo.webp"), role: "Creator" },
   lmusic: { image: img("lmusic.webp"), role: "Co-owner · Kunj Company" },
+  "spaceworks-events": { role: "Co-built with Abhiram NJ" },
 };
 
-/** CMS rows use UUIDs, so fall back to matching the site.ts project by title. */
+/**
+ * CMS rows use UUIDs, so fall back to matching the site.ts project by title.
+ * A screenshot here wins over an admin upload (the curated capture is the source of truth).
+ */
 export function projectExtras(p: Pick<Project, "id" | "title">): { image?: string; role?: string } {
   return projectMeta[p.id] ?? projectMeta[fallbackProjects.find((f) => f.title.toLowerCase() === p.title.toLowerCase())?.id ?? ""] ?? {};
 }

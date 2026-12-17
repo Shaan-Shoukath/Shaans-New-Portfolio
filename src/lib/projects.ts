@@ -1,0 +1,119 @@
+import { cache } from "react";
+import { productImages, profile, projectExtras, workProducts } from "@/content/site";
+import { getPortfolioContent } from "@/lib/content";
+import type { Project } from "@/lib/types";
+
+export type ProjectLink = { label: string; url: string; kind: "live" | "code" | "store" | "download" };
+
+/** One project or shipped product, in the shape every surface uses (gallery, repos, case page, SEO). */
+export type ProjectEntry = {
+  slug: string;
+  title: string;
+  summary: string;
+  /** "Open-source & side builds" or "Shipped at Lascade". */
+  kind: string;
+  /** Set for products built in a job. */
+  company?: string;
+  role?: string;
+  stack: string[];
+  image?: string;
+  links: ProjectLink[];
+  featured: boolean;
+  isProduct: boolean;
+};
+
+/** "makerfaire.in" → "makerfaire-in", "eSIM platform" → "esim-platform". */
+export function slugify(text: string) {
+  return text
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[^\w\s-]/g, " ")
+    .replace(/[\s_-]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+export const projectPath = (slug: string) => `/projects/${slug}`;
+
+/** Names a link by where it goes, so the label is honest ("Google Play", not "Visit"). */
+function linkFor(url: string): ProjectLink {
+  if (/play\.google\.com/.test(url)) return { label: "Google Play", url, kind: "store" };
+  if (/apps\.apple\.com/.test(url)) return { label: "App Store", url, kind: "store" };
+  if (/github\.com\/.+\/releases/.test(url)) return { label: "Download (GitHub Releases)", url, kind: "download" };
+  if (/github\.com/.test(url)) return { label: "Source on GitHub", url, kind: "code" };
+  return { label: `Live: ${new URL(url).hostname.replace(/^www\./, "")}`, url, kind: "live" };
+}
+
+// Only the day jobs get product pages; the community products duplicate projects.
+const PRODUCT_COMPANIES = profile.currentRoles.map((r) => r.company);
+
+function fromProject(p: Project): ProjectEntry {
+  const extras = projectExtras(p);
+  const links = [p.live_url, p.github_url].filter((u): u is string => Boolean(u)).map(linkFor);
+  return {
+    slug: slugify(p.title),
+    title: p.title,
+    summary: p.description ?? "",
+    kind: "Open-source & side builds",
+    role: extras.role,
+    stack: p.tech_stack,
+    image: extras.image ?? p.image_url ?? undefined,
+    links,
+    featured: p.featured,
+    isProduct: false,
+  };
+}
+
+/** Pure: projects (CMS or site.ts) + products shipped at the current jobs. */
+export function buildProjectEntries(projects: Project[]): ProjectEntry[] {
+  const own = [...projects.filter((p) => p.featured), ...projects.filter((p) => !p.featured)].map(fromProject);
+  const products = PRODUCT_COMPANIES.flatMap((company) =>
+    (workProducts[company] ?? [])
+      .filter((w) => w.url)
+      .map((w): ProjectEntry => {
+        const job = profile.currentRoles.find((r) => r.company === company);
+        return {
+          slug: slugify(w.name),
+          title: w.name,
+          summary: w.summary,
+          kind: `Shipped at ${company}`,
+          company,
+          role: job ? `${job.title} at ${company}` : undefined,
+          stack: [],
+          image: productImages[w.name],
+          links: w.also ? w.also.map((a) => ({ ...linkFor(a.url), label: `${a.name}: ${new URL(a.url).hostname.replace(/^www\./, "")}` })) : [linkFor(w.url as string)],
+          featured: true,
+          isProduct: true,
+        };
+      })
+  );
+  // First one wins if two titles slugify alike.
+  const seen = new Set<string>();
+  return [...own, ...products].filter((e) => e.slug && !seen.has(e.slug) && seen.add(e.slug));
+}
+
+export const getProjectEntries = cache(async () => buildProjectEntries((await getPortfolioContent()).projects));
+
+/** The case-page path for a project title, if it has one. */
+export function pathForTitle(entries: ProjectEntry[], title: string) {
+  const slug = slugify(title);
+  return entries.some((e) => e.slug === slug) ? projectPath(slug) : undefined;
+}
+
+/** Question-and-answer pairs from the entry's own facts (shown on the page and sent as FAQPage). */
+export function projectFaq(e: ProjectEntry) {
+  const who = e.isProduct
+    ? `${e.title} is a ${e.company} product. Shaan Shoukath, an engineer from Kochi, India, works on it as ${e.role ?? "an engineer"}.`
+    : `Shaan Shoukath, an engineer from Kochi, India${e.role ? ` (${e.role})` : ""}.`;
+  const faq = [
+    { q: `What is ${e.title}?`, a: e.summary },
+    { q: `Who built ${e.title}?`, a: who },
+  ];
+  if (e.stack.length) faq.push({ q: `What is ${e.title} built with?`, a: `${e.stack.join(", ")}.` });
+  if (e.links.length) {
+    faq.push({
+      q: `Where can I find ${e.title}?`,
+      a: e.links.map((l) => `${l.label.replace(/:.*/, "")}: ${l.url}`).join(". ") + ".",
+    });
+  }
+  return faq.filter((f) => f.a);
+}

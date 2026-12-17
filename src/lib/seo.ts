@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { productImages, profile, projectExtras, socialLinks, workProducts } from "@/content/site";
 import type { PortfolioContent } from "@/lib/content";
 import { isCurrent } from "@/lib/content";
+import { buildProjectEntries, slugify, type ProjectEntry } from "@/lib/projects";
 
 export const siteConfig = {
   name: "Shaan Shoukath",
@@ -89,7 +90,7 @@ export function createPageMetadata({
   };
 }
 
-const PERSON_ID = `${siteConfig.url}/#person`;
+export const PERSON_ID = `${siteConfig.url}/#person`;
 
 const orgs = {
   lascade: {
@@ -203,7 +204,7 @@ export function homeJsonLd(content: PortfolioContent) {
   );
 
   const projects = content.projects.map((p) => {
-    const image = p.image_url ?? projectExtras(p).image;
+    const image = projectExtras(p).image ?? p.image_url;
     return {
       "@type": "SoftwareSourceCode",
       name: p.title,
@@ -216,6 +217,9 @@ export function homeJsonLd(content: PortfolioContent) {
       author: { "@id": PERSON_ID },
     };
   });
+
+  // Community products (e.g. "SpaceWorks at TinkerSpace") have no case page of their own.
+  const pages = new Set(buildProjectEntries(content.projects).map((e) => e.slug));
 
   return {
     "@context": "https://schema.org",
@@ -239,6 +243,8 @@ export function homeJsonLd(content: PortfolioContent) {
         itemListElement: [...projects, ...shipped].map((item, i) => ({
           "@type": "ListItem",
           position: i + 1,
+          // The case page is the canonical place for each work; the live/code link stays on the item.
+          ...(pages.has(slugify(item.name)) ? { url: absoluteUrl(`/projects/${slugify(item.name)}`) } : {}),
           item,
         })),
       },
@@ -261,5 +267,64 @@ export function breadcrumbJsonLd(items: Array<{ name: string; path: string }>) {
       name: item.name,
       item: absoluteUrl(item.path),
     })),
+  };
+}
+
+/** One project or product page: the work itself, its FAQ, the page and its breadcrumb. */
+export function projectJsonLd(e: ProjectEntry, faq: Array<{ q: string; a: string }>) {
+  const page = absoluteUrl(`/projects/${e.slug}`);
+  const store = e.links.find((l) => l.kind === "store");
+  const code = e.links.find((l) => l.kind === "code");
+  const live = e.links.find((l) => l.kind === "live" || l.kind === "store" || l.kind === "download");
+  const type = store ? "MobileApplication" : e.isProduct ? "WebApplication" : code ? "SoftwareSourceCode" : "CreativeWork";
+  const work = {
+    "@type": type,
+    "@id": `${page}#work`,
+    name: e.title,
+    description: e.summary,
+    url: live?.url ?? code?.url ?? page,
+    mainEntityOfPage: page,
+    sameAs: e.links.map((l) => l.url),
+    image: e.image ? absoluteUrl(e.image) : undefined,
+    keywords: e.stack.length ? e.stack.join(", ") : undefined,
+    ...(code ? { codeRepository: code.url } : {}),
+    ...(store ? { operatingSystem: "Android", installUrl: store.url } : {}),
+    // Lascade builds travel products; LNO builds operator billing software.
+    ...(type === "MobileApplication" || type === "WebApplication"
+      ? { applicationCategory: e.company === "Lascade" ? "TravelApplication" : "BusinessApplication" }
+      : {}),
+    ...(e.isProduct
+      ? { producer: { "@type": "Organization", name: e.company }, contributor: { "@id": PERSON_ID } }
+      : { author: { "@id": PERSON_ID }, creator: { "@id": PERSON_ID } }),
+  };
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": page,
+        url: page,
+        name: `${e.title} | ${siteConfig.name}`,
+        description: e.summary,
+        inLanguage: "en-IN",
+        isPartOf: { "@id": `${siteConfig.url}/#website` },
+        about: { "@id": `${page}#work` },
+        author: { "@id": PERSON_ID },
+      },
+      work,
+      {
+        "@type": "FAQPage",
+        "@id": `${page}#faq`,
+        mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl("/") },
+          { "@type": "ListItem", position: 2, name: "Projects", item: absoluteUrl("/projects") },
+          { "@type": "ListItem", position: 3, name: e.title, item: page },
+        ],
+      },
+    ],
   };
 }

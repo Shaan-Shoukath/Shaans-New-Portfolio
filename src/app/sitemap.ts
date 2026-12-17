@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getPublishedBlogs } from "@/lib/content";
+import { getProjectEntries, projectPath } from "@/lib/projects";
 import { SITE_UPDATED, absoluteUrl } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -31,7 +32,7 @@ async function getPublishedBlogRoutes() {
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const updated = new Date(SITE_UPDATED);
-  const blogRoutes = await getPublishedBlogRoutes();
+  const [blogRoutes, projects] = await Promise.all([getPublishedBlogRoutes(), getProjectEntries()]);
 
   return [
     ...staticRoutes.map((route) => ({
@@ -39,6 +40,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ...(route.noLastMod ? {} : { lastModified: updated }),
       changeFrequency: route.changeFrequency,
       priority: route.priority,
+    })),
+    ...projects.map((p) => ({
+      url: absoluteUrl(projectPath(p.slug)),
+      lastModified: updated,
+      changeFrequency: "monthly" as const,
+      priority: p.featured ? 0.8 : 0.6,
     })),
     ...blogRoutes,
   ];

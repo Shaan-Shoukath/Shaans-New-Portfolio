@@ -1,8 +1,9 @@
 import { SectionHead } from "./SectionHead";
 import { ArrowUpRight, Github } from "lucide-react";
 import Image from "next/image";
-import { github as gh, productImages, projectExtras, workProducts } from "@/content/site";
-import type { GitHubStats } from "@/lib/github";
+import Link from "next/link";
+import { projectPath, slugify } from "@/lib/projects";
+import { productImages, projectExtras, workProducts } from "@/content/site";
 import type { Project } from "@/lib/types";
 
 type Panel = {
@@ -50,55 +51,14 @@ function Links({
   );
 }
 
-const count = (n: number) => n.toLocaleString("en-IN");
-
-/** Real numbers as one sentence plus the most-starred repos, in the "More experiments" row style. */
-function OnGitHub({ stats }: { stats: GitHubStats }) {
-  const profile = `https://github.com/${gh.user}`;
-  return (
-    <div className="subsection" data-reveal>
-      <h3 className="subsection__title" data-scramble>
-        On GitHub
-      </h3>
-      <p className="gh-line">
-        {count(stats.contributions)} contributions in the last year · {stats.repos} public repos
-        {stats.orgs > 0 && ` across my account and ${stats.orgs} ${stats.orgs === 1 ? "org" : "orgs"}`}
-      </p>
-      <ul className="more-list">
-        {stats.top.map((r) => (
-          <li key={r.url} className="more">
-            <div>
-              <h4 className="more__title">{r.name}</h4>
-              <p className="gh-meta">
-                <span>{r.owner}</span>
-                {r.language && <span>{r.language}</span>}
-                {r.stars >= gh.minStars && <span aria-label={`${r.stars} stars`}>★ {r.stars}</span>}
-                <span>{count(r.commits)} commits</span>
-              </p>
-              {r.description && <p className="more__text">{r.description}</p>}
-            </div>
-            <Links live={null} code={r.url} title={r.name} />
-          </li>
-        ))}
-      </ul>
-      <a href={profile} target="_blank" rel="noopener" className="gh-all" data-track="GitHub profile">
-        Everything on GitHub <ArrowUpRight aria-hidden="true" />
-      </a>
-    </div>
-  );
-}
-
 export function Projects({
   projects,
   level,
-  github,
 }: {
   projects: Project[];
   level?: "h1" | "h2";
-  github?: GitHubStats | null;
 }) {
   const featured = projects.filter((p) => p.featured);
-  const more = projects.filter((p) => !p.featured);
 
   const panels: Panel[] = [
     ...featured.map((p) => ({
@@ -109,7 +69,7 @@ export function Projects({
       live: p.live_url,
       code: p.github_url,
       kind: "Open source & side builds",
-      image: p.image_url ?? projectExtras(p).image,
+      image: projectExtras(p).image ?? p.image_url ?? undefined,
       role: projectExtras(p).role,
     })),
     ...Object.entries(workProducts)
@@ -127,20 +87,21 @@ export function Projects({
             also: w.also,
             kind: `Shipped at ${company}`,
             image: productImages[w.name],
-            role: "Backend",
+            role: company === "Lascade" ? "Backend" : "Solution architecture",
           }))
       ),
   ];
 
   return (
     <section id="projects" className="band band--projects" aria-labelledby="projects-title">
-      <SectionHead level={level} id="projects" label="Projects" title="Things I've built" lede="Open-source tools, hardware builds and the products I ship at work." />
+      <SectionHead level={level} id="projects" label={level === "h1" ? "Projects" : "04 / Projects"} title="Things I've built" lede="Open-source tools, hardware builds and the products I ship at work." />
 
       {/* Desktop: pinned and driven sideways by scroll (MotionRuntime). Phones: a plain stack. */}
       <div className="gallery" data-gallery>
         <ol className="gallery__track">
           {panels.map((p, i) => {
-            const href = p.live ?? p.also?.[0]?.url ?? p.code;
+            // Every panel has a case page; the screenshot and title open it, the pills go off-site.
+            const href = projectPath(slugify(p.title));
             const screen = p.image ? (
               <Image
                 src={p.image}
@@ -148,8 +109,8 @@ export function Projects({
                 fill
                 sizes="(max-width: 900px) 92vw, 34rem"
                 className="panel__img"
-                // Only the first two are near the fold; the rest load as they approach.
-                loading={i < 2 ? "eager" : "lazy"}
+                // The gallery is several screens down: all lazy, so nothing competes with the hero.
+                loading="lazy"
                 decoding="async"
               />
             ) : (
@@ -157,23 +118,17 @@ export function Projects({
             );
             return (
             <li key={p.key} className="panel">
-              {/* The screenshot opens the project too; the buttons below stay the accessible links. */}
-              {href ? (
-                <a
-                  href={href}
-                  target="_blank"
-                  rel="noopener"
-                  className="panel__screen"
-                  tabIndex={-1}
-                  aria-hidden="true"
-                  data-track={`${p.title} screenshot`}
-                  data-cursor-label={p.live || p.also ? "Visit" : "Code"}
-                >
-                  {screen}
-                </a>
-              ) : (
-                <div className="panel__screen">{screen}</div>
-              )}
+              {/* The screenshot opens the case page too; the title link is the accessible one. */}
+              <Link
+                href={href}
+                className="panel__screen"
+                tabIndex={-1}
+                aria-hidden="true"
+                data-track={`${p.title} screenshot`}
+                data-cursor-label="Open"
+              >
+                {screen}
+              </Link>
               <div className="panel__body">
                 <p className="panel__meta">
                   <span className="panel__index">
@@ -182,7 +137,9 @@ export function Projects({
                   <span>{p.kind}</span>
                   {p.role && <span className="panel__role">{p.role}</span>}
                 </p>
-                <h3 className="panel__title">{p.title}</h3>
+                <h3 className="panel__title">
+                  <Link href={href}>{p.title}</Link>
+                </h3>
                 <p className="panel__text">{p.text}</p>
                 {p.stack && <p className="panel__stack">{p.stack}</p>}
                 <Links live={p.live} code={p.code} title={p.title} also={p.also} />
@@ -193,26 +150,6 @@ export function Projects({
         </ol>
       </div>
 
-      {github && github.top.length > 0 && <OnGitHub stats={github} />}
-
-      {more.length > 0 && (
-        <div className="subsection" data-reveal>
-          <h3 className="subsection__title" data-scramble>
-            More experiments
-          </h3>
-          <ul className="more-list">
-            {more.map((p) => (
-              <li key={p.id} className="more">
-                <div>
-                  <h4 className="more__title">{p.title}</h4>
-                  {p.description && <p className="more__text">{p.description}</p>}
-                </div>
-                <Links live={p.live_url} code={p.github_url} title={p.title} />
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
     </section>
   );
 }

@@ -6,10 +6,11 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
     formats: ["image/avif", "image/webp"],
-    remotePatterns: [
-      { protocol: "https", hostname: "**" },
-      { protocol: "http", hostname: "**" },
-    ],
+    // Every optimized image comes from Supabase Storage (checked on the live site, 2026-12-17).
+    // An open "**" pattern let anyone use the optimizer as a free image proxy.
+    remotePatterns: [{ protocol: "https", hostname: "*.supabase.co", pathname: "/storage/v1/object/public/**" }],
+    // Screenshots rarely change; don't re-optimize them every minute.
+    minimumCacheTTL: 86400,
   },
   async headers() {
     return [

@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Search } from "lucide-react";
+import { PALETTE_OPEN } from "@/components/layout/CommandPalette";
 import { scrollToId } from "@/components/motion/MotionRuntime";
 
 const homeLinks = [
@@ -152,6 +153,21 @@ export function SiteHeader({ resumeUrl }: { resumeUrl: string }) {
       </nav>
 
       <div className="site-header__end">
+        <button
+          type="button"
+          className="site-header__search"
+          onClick={() => {
+            setOpen(false);
+            window.dispatchEvent(new Event(PALETTE_OPEN));
+          }}
+          aria-label="Search the site"
+          aria-keyshortcuts="Meta+K Control+K /"
+          data-cursor="link"
+        >
+          <Search aria-hidden="true" />
+          <span className="site-header__search-text">Search</span>
+          <kbd aria-hidden="true">⌘K</kbd>
+        </button>
         <Link href="/#contact" onClick={(e) => go(e, "contact")} className="site-header__cta">
           Let&apos;s talk
           <ArrowUpRight aria-hidden="true" />

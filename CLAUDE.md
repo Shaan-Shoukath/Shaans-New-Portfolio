@@ -9,7 +9,7 @@ npm run dev          # Start development server
 npm run dev:clean    # Clean .next cache then start dev server
 npm run build        # Production build
 npm run start        # Run production server
-npm run lint         # ESLint validation (only automated quality check — no test suite)
+npm run lint         # ESLint validation (only automated quality check — no test suite; ignores .next-prod)
 npm run clean        # Remove .next build directory
 ```
 
@@ -37,6 +37,7 @@ Copy `.env.example` to `.env.local`:
 - `src/app/llms.txt`, `src/app/llms-full.txt`: route handlers built by `src/lib/llms.ts`. They include the GitHub line, the most active repos and the post list.
 - `src/app/feed.xml`: RSS 2.0 of published posts. Every page links it through `alternates.types` in `createPageMetadata`.
 - Blog: `/blog` and `/blog/[slug]` are server-rendered from `getPublishedBlogs` / `getBlog` in `content.ts` (cookie-less, ISR 1h). `/blog` has `Blog` JSON-LD and each post has `BlogPosting`. Post Markdown renders through `src/components/blog/PostBody.tsx`: react-markdown + GFM with no raw HTML, sugar-high code highlighting (tokens themed in `post-body.css`), and lazy images with captions.
+- `/projects/[slug]`: one case page per project and per product shipped at the current jobs (Lascade, LNO), built from `src/lib/projects.ts`. `buildProjectEntries` merges CMS/site projects with `workProducts`; the slug is `slugify(title)` (CMS rows have UUIDs). Each page has the summary as the direct answer, every real link labelled by destination (`linkFor`: Google Play, GitHub source, Releases download, live host), key facts, an FAQ built only from those facts (`projectFaq`), and `projectJsonLd` (WebPage + SoftwareSourceCode / WebApplication / MobileApplication + FAQPage + BreadcrumbList, author = `#person`). `dynamicParams` lets a new admin project get its page on first visit. Gallery cards, repo rows, the ⌘K palette, the sitemap, both llms files and the home ItemList all link these pages.
 - `robots.ts` (allows AI crawlers, blocks `/admin`), `sitemap.ts`, `opengraph-image.tsx` / `twitter-image.tsx` (generated share card), `not-found.tsx` (noindex, own title, Mini Shaan meme).
 - Every public page has exactly one `<h1>`. `SectionHead` takes `level` (h1 on `/projects` and `/contact`, h2 on home).
 
@@ -49,19 +50,19 @@ Copy `.env.example` to `.env.local`:
 - Migrations are tracked by the Supabase CLI. The project is linked as `qmvqdmannocfkohbhtku` ("Portfolio"). 001–008 were marked applied with `migration repair` on 2026-11-26, because they ran before tracking existed. For DB changes, add a new numbered migration (e.g. `009_oxpel_end_date.sql`), then run `supabase db push --remote --dry-run` and `supabase db push --remote`. Don't edit an already-applied file and expect it to re-run. Keep 008 in sync with `site.ts` anyway, as the full re-seed reference.
 
 ### Home page sections (`src/components/sections/`)
-Order: `Hero` → `Statement` → `DomainsStory` (all inside `.stage` with the 3D canvas) → `Timeline` work → `Timeline` community → `Projects` → `Writing` (only when a post is published) → `Contact`.
-- `Chapter`: section opener with a label column and a title using one `<em>` serif accent word (`data-split="title"`).
-- `Hero`: "Engineering anything." headline (`data-split="hero"`), brief, CTAs, meta bar (status, `KochiClock`).
-- `Statement`: intro paragraph that lights up word by word on scroll.
+Order: `Hero` → `Statement` → `DomainsStory` (all inside `.stage` with the 3D canvas) → `WorkCases` → `CommunityLog` → `Projects` → `Repos` → `Writing` (only when a post is published) → `Contact`. Section labels are numbered on the home page (`01 / About` … `07 / Contact`); standalone pages drop the number.
+- Below the bench the layout is a lab notebook (inspired by tinkeringdao.dev, kept in the noir + red field): `Ledger` is a two-column section with a sticky label column (index, title, lede, a mono count line, optional `side` links) beside a dense list. At ≤900px the column stacks and stops sticking. Work, Community, Repos and Writing use it; Statement, Projects and Contact keep `SectionHead`.
+- `Hero`: name h1 + "Engineering anything." (`data-split="hero"`) + brief.
+- `Statement`: "Currently" roles beside the intro.
 - `DomainsStory`: pinned scrollytelling. Scroll progress picks the active domain and calls `emitShape`, which drives the 3D camera.
-- `Timeline`: role rows (dates, location, products, tags). `featureLead` highlights the first current community role (TinkerHub).
-- `Projects`: at 1024px and up, a pinned horizontal gallery driven by scroll. Below that, the same track is a native swipe row (scroll-snap, the next card peeks in). The screenshot links to the project (`aria-hidden`, out of tab order; the pills stay the accessible links). Only the first two screenshots load eagerly. "On GitHub" follows the gallery, then "More experiments".
-  - "On GitHub" (`src/lib/github.ts`, GraphQL, cached 24h): one mono sentence (contributions in the last year, public repos across the account and orgs), then up to 4 repo rows.
-  - It only counts public non-fork repos he has committed to, owned by `github.user` or one of `github.orgs` in `site.ts`. An org's popular repo he never touched must not count.
-  - Featured repos need at least `minCommits` (10) of his commits. They rank by stars, counting only stars at or above `minStars` (5), then by commits, with at most two per account.
-- `Writing`: post rows (date, reading time, tags, title, excerpt). The home page shows 3 (`limit`); `/blog` shows all with an h1 and an empty state.
-- `Contact`: red band, Gmail-draft form (no backend).
-- `Domains` (static list) is used only by `/skills`. `Marquee` and `ResumeSection` are legacy or other-page components.
+- `WorkCases` / `CommunityLog` → `RoleRows` (`RoleBlocks.tsx`): one row per role (when · org · role · place) on native `<details>`, so it works without JS and every word stays in the HTML. Current day jobs (and the lead community role) start unfolded; the rest are folded. Each row has `id="role-<id>"`; a `/#role-…` link unfolds it. `::details-content` + `interpolate-size` animate the height where supported. `MotionRuntime` calls `ScrollTrigger.refresh()` after any `<details>` toggle, because the pinned gallery and the paper-theme trigger sit below.
+- `Projects`: at 1024px and up, a pinned horizontal gallery driven by scroll. Below that, the same track is a native swipe row (scroll-snap, the next card peeks in). The screenshot links to the project (`aria-hidden`, out of tab order; the pills stay the accessible links). Only the first two screenshots load eagerly. Featured projects + shipped work products only.
+- `Repos` (server) + `RepoIndex` (client): "On GitHub" repos and the non-featured projects as one list with filter chips (backend / hardware / web / apps / tools, only those with rows). Category is a keyword match in `Repos.tsx` (`CATEGORIES`, first match wins). Chips only set `hidden`, so all rows are in the HTML. The count line is the GitHub sentence.
+  - GitHub data (`src/lib/github.ts`, GraphQL, cached 24h) only counts public non-fork repos he has committed to, owned by `github.user` or one of `github.orgs` in `site.ts`. An org's popular repo he never touched must not count.
+  - Featured repos need at least `minCommits` (10) of his commits. They rank by stars, counting only stars at or above `minStars` (5), then by commits, with at most two per account. Without `GITHUB_TOKEN` only the site's experiments show.
+- `Writing`: dense journal rows (title, then tag · minutes · date). The home page shows 3 (`limit`) with a "Full archive" link; `/blog` shows all with an h1, excerpts and an empty state.
+- `Contact`: one clear action (email, LinkedIn) and socials.
+- `Domains` (static list) is used only by `/skills`. `ResumeSection` is used by other pages.
 
 ### 3D workbench (`src/components/three/`)
 - `PointStage` mounts `Workshop` lazily: dynamic import after `requestIdleCallback`, and only with WebGL and no Save-Data. three.js stays in its own chunk.
@@ -88,6 +89,7 @@ Order: `Hero` → `Statement` → `DomainsStory` (all inside `.stage` with the 3
   - Phone menu (≤900px): the closed nav is `inert`. While open, the header's siblings are `inert`, Tab wraps inside the header, and Escape closes and refocuses the button. Phone-only extras are `.site-header__more` (Blog, Resume, Contact) and a `Shaan Shoukath` home link on non-home pages.
 - `IntroLoader`: first visit per session only. Mini Shaan runs along a progress bar (~1.5s), then the curtain lifts. `INTRO_SKIP_SCRIPT` in the root layout marks repeat visits before paint. **Mini Shaan appears only in the loader and in the 404 meme** (`src/app/not-found.tsx`: two panels, `wait` shrug then `facepalm`). The sprite is `public/mini-shaan/sheet-v1.webp` (8×9 cells, 144×156), animated by CSS `steps()` in `MiniShaan.tsx`.
 - `PageShell`: `<main>` wrapper for standalone pages.
+- `CommandPalette`: ⌘K / Ctrl+K / `/` (or the header's Search button, via the `palette:open` window event). A native modal `<dialog>` (focus trap, Escape, inert page) with an ARIA combobox + listbox. Its items come from `getSearchIndex()` (`src/lib/search-index.ts`), built on the server in `(main)/layout.tsx` from the same cached content as the pages: sections, pages, projects and work products, roles, posts, and outside links. `/#…` items scroll through `scrollToId` on the home page; `http…` opens a new tab. While open, Lenis is stopped and the system cursor comes back (`html.palette-open`), because the custom cursor sits under the dialog's top layer.
 
 ### SEO / GEO
 - `src/lib/seo.ts`: `siteConfig` (www canonical), `createPageMetadata`, `breadcrumbJsonLd`, `personJsonLd` (worksFor Lascade + LNO, memberOf TinkerHub + Maker Faire Kochi, alumniOf CUSAT), `websiteJsonLd`, and `homeJsonLd` (ProfilePage + roles + ItemList of projects and shipped products).
@@ -102,6 +104,8 @@ Order: `Hero` → `Statement` → `DomainsStory` (all inside `.stage` with the 3
 - Public styles live in `src/app/(main)/portfolio.css`.
 - Theme: noir `#050505` / `#e8e8e8` with red `#dc2626`. Fonts: Space Grotesk (display), Inter (body), Instrument Serif italic (one accent word per heading), DM Mono (data such as dates and coordinates).
 - Caching: `next.config.ts` sends immutable headers for `/mini-shaan/*` (bump the filename when the art changes).
+- Images: `next/image` only optimizes `https://*.supabase.co/storage/v1/object/public/**` (all live images come from there) and keeps results for a day. An image from any other host must be added to `remotePatterns` first, or the page errors.
+- Performance rules (measured 2026-12-17): the hero name and brief slide in but never start at opacity 0, because the brief is the LCP element (a fade pushed LCP to 3.6s, now ~0.5s on repeat visits). Gallery screenshots are all `loading="lazy"`. Instrument Serif loads only the italic. First-visit LCP is bound by the intro loader by design.
 
 ### Mobile
 - Everything after the `Phones & tablets` banner at the end of `portfolio.css` is the mobile layer.
