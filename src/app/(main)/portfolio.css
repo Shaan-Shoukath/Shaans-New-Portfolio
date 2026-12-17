@@ -1774,6 +1774,7 @@ html.palette-open .cursor { display: none; }
   overflow-wrap: anywhere;
 }
 .case__lede { max-width: 58ch; color: var(--ink-2); font-size: var(--t-lede); line-height: 1.6; text-wrap: pretty; }
+.case__summary { max-width: 64ch; margin-top: 1rem; color: var(--ink-3, var(--ink-2)); line-height: 1.7; text-wrap: pretty; }
 .case__links { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-2); }
 .case__shot {
   position: relative;

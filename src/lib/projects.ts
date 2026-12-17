@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { productImages, profile, projectExtras, workProducts } from "@/content/site";
+import { productImages, profile, projectCopy, projectExtras, workProducts } from "@/content/site";
 import { getPortfolioContent } from "@/lib/content";
 import type { Project } from "@/lib/types";
 
@@ -10,6 +10,10 @@ export type ProjectEntry = {
   slug: string;
   title: string;
   summary: string;
+  /** Search title (no site name), e.g. "Arkairo: autonomous survey and spray drones". */
+  headline: string;
+  /** One-sentence direct answer, "X is …" (≤160 chars): meta description, opening line, first FAQ answer. */
+  answer: string;
   /** "Open-source & side builds" or "Shipped at Lascade". */
   kind: string;
   /** Set for products built in a job. */
@@ -46,7 +50,7 @@ function linkFor(url: string): ProjectLink {
 // Only the day jobs get product pages; the community products duplicate projects.
 const PRODUCT_COMPANIES = profile.currentRoles.map((r) => r.company);
 
-function fromProject(p: Project): ProjectEntry {
+function fromProject(p: Project): Omit<ProjectEntry, "headline" | "answer"> {
   const extras = projectExtras(p);
   const links = [p.live_url, p.github_url].filter((u): u is string => Boolean(u)).map(linkFor);
   return {
@@ -63,13 +67,29 @@ function fromProject(p: Project): ProjectEntry {
   };
 }
 
+/** First sentence, trimmed to a search-snippet length. */
+function snippet(text: string) {
+  const first = text.match(/^.*?[.!?](\s|$)/)?.[0]?.trim() ?? text;
+  return first.length > 158 ? `${first.slice(0, 155).replace(/\s+\S*$/, "")}…` : first;
+}
+
+/** Curated copy from `projectCopy`; a project added in the admin falls back to its own first sentence. */
+function withCopy(e: Omit<ProjectEntry, "headline" | "answer">): ProjectEntry {
+  const copy = projectCopy[e.slug];
+  return {
+    ...e,
+    headline: copy?.headline ?? (e.isProduct ? `${e.title}, shipped at ${e.company}` : `${e.title}: project by Shaan Shoukath`),
+    answer: copy?.answer ?? snippet(e.summary),
+  };
+}
+
 /** Pure: projects (CMS or site.ts) + products shipped at the current jobs. */
 export function buildProjectEntries(projects: Project[]): ProjectEntry[] {
   const own = [...projects.filter((p) => p.featured), ...projects.filter((p) => !p.featured)].map(fromProject);
   const products = PRODUCT_COMPANIES.flatMap((company) =>
     (workProducts[company] ?? [])
       .filter((w) => w.url)
-      .map((w): ProjectEntry => {
+      .map((w): Omit<ProjectEntry, "headline" | "answer"> => {
         const job = profile.currentRoles.find((r) => r.company === company);
         return {
           slug: slugify(w.name),
@@ -88,7 +108,7 @@ export function buildProjectEntries(projects: Project[]): ProjectEntry[] {
   );
   // First one wins if two titles slugify alike.
   const seen = new Set<string>();
-  return [...own, ...products].filter((e) => e.slug && !seen.has(e.slug) && seen.add(e.slug));
+  return [...own, ...products].filter((e) => e.slug && !seen.has(e.slug) && seen.add(e.slug)).map(withCopy);
 }
 
 export const getProjectEntries = cache(async () => buildProjectEntries((await getPortfolioContent()).projects));
@@ -105,7 +125,7 @@ export function projectFaq(e: ProjectEntry) {
     ? `${e.title} is a ${e.company} product. Shaan Shoukath, an engineer from Kochi, India, works on it as ${e.role ?? "an engineer"}.`
     : `Shaan Shoukath, an engineer from Kochi, India${e.role ? ` (${e.role})` : ""}.`;
   const faq = [
-    { q: `What is ${e.title}?`, a: e.summary },
+    { q: `What is ${e.title}?`, a: e.answer.endsWith("…") ? e.summary : e.answer },
     { q: `Who built ${e.title}?`, a: who },
   ];
   if (e.stack.length) faq.push({ q: `What is ${e.title} built with?`, a: `${e.stack.join(", ")}.` });
