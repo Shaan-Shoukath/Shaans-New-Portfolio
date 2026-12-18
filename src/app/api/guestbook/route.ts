@@ -62,9 +62,11 @@ function limited(ip: string): boolean {
 }
 
 function clientIp(req: NextRequest): string {
+  // Platform-set headers first: the first x-forwarded-for entry can be typed by the client.
   return (
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    req.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() ||
     req.headers.get("x-real-ip")?.trim() ||
+    req.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() ||
     "unknown"
   );
 }
@@ -80,7 +82,10 @@ export async function POST(req: NextRequest) {
 
   let json: unknown;
   try {
-    json = await req.json();
+    // Content-Length can be missing (chunked), so cap the real body size too.
+    const raw = await req.text();
+    if (raw.length > 64_000) return fail(413, "That drawing is too big.");
+    json = JSON.parse(raw);
   } catch {
     return fail(400, "That didn't come through. Try again?");
   }

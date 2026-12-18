@@ -22,7 +22,12 @@ export function parseMine(raw: string, approvedIds: string[]): GuestbookEntry[] 
     if (!Array.isArray(list)) return [];
     const now = Date.now();
     return list.filter(
-      (e) => e && typeof e.id === "string" && !approvedIds.includes(e.id) && now - Date.parse(e.created_at) < MAX_AGE_MS
+      (e) =>
+        e &&
+        typeof e.id === "string" &&
+        typeof e.name === "string" &&
+        Array.isArray(e.strokes) &&
+        !approvedIds.includes(e.id) && now - Date.parse(e.created_at) < MAX_AGE_MS
     );
   } catch {
     return [];

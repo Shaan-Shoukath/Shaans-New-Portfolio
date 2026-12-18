@@ -76,6 +76,24 @@ BEGIN
     NEW.status := 'pending';
     NEW.approved_at := NULL;
     NEW.created_at := now();
+    -- Same stroke rules as the API, so a script posting straight to the table
+    -- with the anon key can't store shapes that would break the admin preview.
+    IF EXISTS (
+      SELECT 1 FROM jsonb_array_elements(NEW.strokes) AS st
+      WHERE jsonb_typeof(st) <> 'object'
+         OR (st->>'c') IS NULL OR (st->>'c') NOT IN ('#1b1d1a', '#e2541a', '#2457c5', '#1d7a46')
+         OR (st->>'w') IS NULL OR (st->>'w') NOT IN ('2', '4', '8')
+         OR jsonb_typeof(st->'p') <> 'array'
+         OR jsonb_array_length(st->'p') % 2 <> 0
+         OR EXISTS (
+           SELECT 1 FROM jsonb_array_elements(st->'p') WITH ORDINALITY AS pt(v, i)
+           WHERE jsonb_typeof(pt.v) <> 'number'
+              OR (pt.v)::numeric < 0
+              OR (pt.v)::numeric > CASE WHEN pt.i % 2 = 1 THEN 320 ELSE 200 END
+         )
+    ) THEN
+      RAISE EXCEPTION 'invalid guestbook strokes' USING ERRCODE = '22023';
+    END IF;
     IF (SELECT count(*) FROM public.guestbook WHERE status = 'pending') >= 300 THEN
       RAISE EXCEPTION 'guestbook queue is full' USING ERRCODE = 'P0001';
     END IF;
@@ -97,7 +115,8 @@ CREATE TRIGGER guestbook_before_insert
 -- take that back for anon and hand out exactly the columns it needs.
 REVOKE ALL ON guestbook FROM anon;
 GRANT INSERT (id, name, note, strokes, width, height, ip_hash) ON guestbook TO anon;
-GRANT SELECT (id, name, note, strokes, width, height, created_at, approved_at) ON guestbook TO anon;
+-- status is readable so the wall can filter on it (RLS already limits anon to approved rows).
+GRANT SELECT (id, name, note, strokes, width, height, status, created_at, approved_at) ON guestbook TO anon;
 GRANT SELECT, INSERT, UPDATE, DELETE ON guestbook TO authenticated;
 
 -- ─── RLS ────────────────────────────────────────────────────────────────

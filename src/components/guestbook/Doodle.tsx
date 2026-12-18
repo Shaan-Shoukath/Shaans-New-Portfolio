@@ -25,7 +25,7 @@ export function Doodle({
       aria-hidden={label ? undefined : true}
       focusable="false"
     >
-      {strokes.map((s, i) => (
+      {strokes.filter(isDrawable).map((s, i) => (
         <path
           key={i}
           d={strokePath(s.p)}
@@ -38,4 +38,11 @@ export function Doodle({
       ))}
     </svg>
   );
+}
+
+/** Skip anything that isn't a stroke the board can draw (old or tampered rows). */
+function isDrawable(s: unknown): s is { c: string; w: number; p: number[] } {
+  if (!s || typeof s !== "object") return false;
+  const { c, w, p } = s as Record<string, unknown>;
+  return typeof c === "string" && typeof w === "number" && Array.isArray(p) && p.every((n) => typeof n === "number");
 }

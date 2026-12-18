@@ -41,7 +41,10 @@ function Sticker({ n }: { n: number }) {
   const s = STICKERS[n];
   if (!s) return null;
   return (
-    <span className={`part__sticker${s.ml ? " part__sticker--ml" : ""}`} aria-hidden="true">
+    <span
+      className={`part__sticker${s.ml ? " part__sticker--ml" : ""}${s.ml && s.ml.length > 5 ? " part__sticker--long" : ""}`}
+      aria-hidden="true"
+    >
       {s.ml && (
         <span lang="ml" className="ml">
           {s.ml}
