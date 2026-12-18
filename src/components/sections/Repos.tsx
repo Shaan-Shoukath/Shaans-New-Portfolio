@@ -82,6 +82,8 @@ export function Repos({
       title="Code in the open"
       lede="My most active repos on GitHub and the smaller experiments around them."
       count={stats}
+      sheet="parts"
+      note={<p className="hand ledger__hand">some of these even have READMEs</p>}
       className="band--repos"
       side={
         <a href={`https://github.com/${gh.user}`} target="_blank" rel="noopener" className="ledger__link" data-track="GitHub profile">

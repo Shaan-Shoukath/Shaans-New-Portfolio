@@ -17,6 +17,7 @@ export function WorkCases({ items }: { items: Experience[] }) {
       title="Systems I ship for a living"
       lede="Backends for travel and eSIM at Lascade, and the platform behind Kerala's cable TV and broadband operators at LNO."
       count={`${items.length} roles · ${now} current`}
+      note={<p className="hand ledger__hand">works on my machine, and in prod</p>}
       className="band--work"
     >
       <RoleRows items={ordered} isOpen={isDayJob} />

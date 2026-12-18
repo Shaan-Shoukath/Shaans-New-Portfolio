@@ -1,52 +1,64 @@
 /*
  * Post typography, shared by /blog/[slug] and the admin editor preview so what
- * you preview is what ships. Tokens come from portfolio.css; .post-preview sets
- * them for the admin, which doesn't load the portfolio stylesheet.
+ * you preview is what ships. On the site the post sits on a paper sheet and uses
+ * the bench's paper tokens (bench/base.css); .post-preview sets the same values
+ * for the admin, which doesn't load the bench stylesheets.
  */
 .post-preview {
-  --ink: #ececea; --ink-2: #b3b3ae; --ink-3: #8a8a85; --signal: #e11d2a;
-  --line: rgba(236, 236, 234, 0.1); --card-bg: #0d0d0c; --card-border: 1px solid rgba(236, 236, 234, 0.2);
-  padding: 1.5rem; border-radius: 0.75rem; background: #070707;
+  --paper: #f3efe4; --paper-2: #e7e1d1; --ink: #1b1d1a; --ink-2: #474a43; --ink-3: #64675f;
+  --rule: rgba(27, 29, 26, 0.14); --accent: #ff6a2b; --accent-2: #e2541a; --dymo: #141514; --dymo-ink: #f4f4ef;
+  --f-display: var(--font-display), "Arial Narrow", sans-serif;
+  --f-mono: var(--font-mono-ui), ui-monospace, monospace;
+  padding: 1.5rem; border-radius: 4px; background: var(--paper); color: var(--ink);
 }
 .post__body { color: var(--ink-2); font-size: 1.08rem; line-height: 1.75; }
 .post__body > * + * { margin-top: 1.25em; }
-.post__body h2, .post__body h3, .post__body h4 { color: var(--ink); font-family: var(--font-heading); font-weight: 600; letter-spacing: -0.03em; line-height: 1.2; }
-.post__body h2 { margin-top: 2.4em; font-size: clamp(1.5rem, 2.6vw, 1.95rem); }
-.post__body h3 { margin-top: 2em; font-size: 1.3rem; }
-.post__body h4 { margin-top: 1.8em; font-size: 1.1rem; }
-.post__body strong { color: var(--ink); font-weight: 600; }
-.post__body a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--signal); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
-.post__body a:hover { color: var(--signal); }
+.post__body h2, .post__body h3, .post__body h4 { color: var(--ink); font-family: var(--f-display); font-weight: 800; text-transform: uppercase; letter-spacing: 0.01em; line-height: 1; }
+.post__body h2 { margin-top: 2.2em; font-size: clamp(1.8rem, 3.2vw, 2.4rem); }
+.post__body h3 { margin-top: 2em; font-size: 1.5rem; }
+.post__body h4 { margin-top: 1.8em; font-size: 1.2rem; }
+.post__body strong { color: var(--ink); font-weight: 700; }
+.post__body a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+.post__body a:hover { background: color-mix(in srgb, var(--accent) 22%, transparent); }
 .post__body ul, .post__body ol { padding-left: 1.3em; }
 .post__body ul { list-style: disc; }
 .post__body ol { list-style: decimal; }
 .post__body li + li { margin-top: 0.4em; }
-.post__body li::marker { color: var(--ink-3); }
-.post__body blockquote { padding-left: var(--s-5); border-left: 2px solid var(--signal); color: var(--ink); font-family: var(--font-serif); font-style: italic; font-size: 1.2rem; }
-.post__body hr { border: 0; border-top: 1px solid var(--line); margin-block: 2.5em; }
-.post__figure { display: block; margin-block: 2em; }
-.post__body img { display: block; max-width: 100%; height: auto; margin-inline: auto; border-radius: 0.75rem; border: var(--card-border); }
-.post__caption { display: block; margin-top: 0.75em; text-align: center; font-family: var(--font-mono-ui); font-size: 0.78rem; color: var(--ink-3); }
-.post__body table { width: 100%; border-collapse: collapse; font-size: 0.95rem; display: block; overflow-x: auto; }
-.post__body th, .post__body td { padding: 0.6em 0.9em; border-bottom: 1px solid var(--line); text-align: left; }
-.post__body th { color: var(--ink); font-weight: 600; }
-.post__body code { font-family: var(--font-mono-ui); font-size: 0.88em; }
-.post__body :not(pre) > code { padding: 0.12em 0.4em; border: 1px solid var(--line); border-radius: 0.35rem; color: var(--ink); background: var(--card-bg); }
-.post__body pre {
-  overflow-x: auto; padding: var(--s-5); border: var(--card-border); border-radius: 0.9rem; background: var(--card-bg);
-  font-size: 0.9rem; line-height: 1.65; -webkit-overflow-scrolling: touch;
+.post__body li::marker { color: var(--accent-2); }
+/* A quote is a slip of paper taped into the page, with a marker quote mark. */
+.post__body blockquote {
+  position: relative; margin-inline: clamp(0rem, 3vw, 1.5rem); padding: 1.4rem 1.5rem 1.2rem 3.4rem;
+  background: var(--paper-2); color: var(--ink); font-size: 1.15rem; rotate: -0.6deg;
+  box-shadow: 0 6px 14px -10px rgba(0, 0, 0, 0.5);
 }
-/* sugar-high tokens: greyscale with red keywords, so code stays inside the noir palette. */
+.post__body blockquote::before {
+  content: "\201C"; position: absolute; left: 0.9rem; top: 0.2rem;
+  font-family: var(--font-hand), cursive; font-size: 3.6rem; line-height: 1; color: var(--accent-2);
+}
+.post__body hr { border: 0; border-top: 1px dashed var(--rule); margin-block: 2.5em; }
+.post__figure { display: block; margin-block: 2em; }
+.post__body img { display: block; max-width: 100%; height: auto; margin-inline: auto; border: 6px solid #fff; box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.45); }
+.post__caption { display: block; margin-top: 0.75em; text-align: center; font-family: var(--f-mono); font-size: 0.78rem; color: var(--ink-3); }
+.post__body table { width: 100%; border-collapse: collapse; font-size: 0.95rem; display: block; overflow-x: auto; }
+.post__body th, .post__body td { padding: 0.6em 0.9em; border-bottom: 1px solid var(--rule); text-align: left; }
+.post__body th { color: var(--ink); font-weight: 700; }
+.post__body code { font-family: var(--f-mono); font-size: 0.86em; }
+.post__body :not(pre) > code { padding: 0.12em 0.4em; border-radius: 3px; color: var(--ink); background: var(--paper-2); }
+/* Code blocks read as label tape: dark strip, light text, orange keywords. */
+.post__body pre {
+  overflow-x: auto; padding: 1.25rem 1.5rem; border-radius: 4px; background: var(--dymo); color: var(--dymo-ink);
+  font-size: 0.88rem; line-height: 1.65; -webkit-overflow-scrolling: touch;
+}
 .post__body pre code {
-  --sh-keyword: var(--signal);
-  --sh-string: var(--ink);
-  --sh-class: var(--ink);
-  --sh-entity: var(--ink);
-  --sh-jsxliterals: var(--ink);
-  --sh-property: var(--ink-2);
-  --sh-identifier: var(--ink-2);
-  --sh-sign: var(--ink-3);
-  --sh-comment: var(--ink-3);
-  display: block; color: var(--ink-2); counter-reset: sh-line;
+  --sh-keyword: var(--accent);
+  --sh-string: #e9dca6;
+  --sh-class: var(--dymo-ink);
+  --sh-entity: var(--dymo-ink);
+  --sh-jsxliterals: var(--dymo-ink);
+  --sh-property: #c9cdc2;
+  --sh-identifier: #c9cdc2;
+  --sh-sign: #9a9e94;
+  --sh-comment: #9a9e94;
+  display: block; color: #c9cdc2; counter-reset: sh-line;
 }
 .post__body .sh__token--comment { font-style: italic; }

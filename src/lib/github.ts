@@ -134,3 +134,51 @@ export async function getGitHubStats(): Promise<GitHubStats | null> {
     return null;
   }
 }
+
+/** Live counts for one repository, shown on the project proof line. */
+export type RepoCounts = { stars: number; forks: number };
+
+/**
+ * "owner/name" (lowercase) for a URL that points at one repository
+ * (github.com/owner/name, /releases etc. included); undefined for an org or user page.
+ */
+export function repoKey(url: string | null | undefined): string | undefined {
+  const m = url?.match(/^https?:\/\/(?:www\.)?github\.com\/([\w.-]+)\/([\w.-]+?)(?:\.git)?(?:[/?#]|$)/i);
+  return m ? `${m[1]}/${m[2]}`.toLowerCase() : undefined;
+}
+
+/**
+ * Stars and forks for each single-repo GitHub URL, keyed by repoKey(). One aliased
+ * GraphQL query, cached 24h like the rest. Empty without GITHUB_TOKEN or on failure;
+ * a repo that is gone or private is simply missing (partial results are kept).
+ */
+export async function getRepoCounts(urls: (string | null | undefined)[]): Promise<Record<string, RepoCounts>> {
+  const token = process.env.GITHUB_TOKEN;
+  const keys = [...new Set(urls.map(repoKey).filter((k): k is string => Boolean(k)))];
+  if (!token || keys.length === 0) return {};
+  const fields = keys
+    .map((k, i) => {
+      const [owner, name] = k.split("/");
+      return `r${i}: repository(owner: ${JSON.stringify(owner)}, name: ${JSON.stringify(name)}) { stargazerCount forkCount }`;
+    })
+    .join("\n");
+  try {
+    const res = await fetch("https://api.github.com/graphql", {
+      method: "POST",
+      headers: { Authorization: `bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ query: `query { ${fields} }` }),
+      next: { revalidate: 86400, tags: ["github"] },
+    });
+    if (!res.ok) return {};
+    // A missing repo adds an entry to `errors` and nulls its alias; the rest still count.
+    const json = (await res.json()) as { data?: Record<string, { stargazerCount: number; forkCount: number } | null> };
+    const out: Record<string, RepoCounts> = {};
+    keys.forEach((k, i) => {
+      const r = json.data?.[`r${i}`];
+      if (r) out[k] = { stars: r.stargazerCount, forks: r.forkCount };
+    });
+    return out;
+  } catch {
+    return {};
+  }
+}

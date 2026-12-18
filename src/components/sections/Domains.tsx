@@ -1,56 +1,21 @@
-import { shapeForDomain } from "@/components/three/stations";
-import { getDomainTone } from "@/lib/domain-tones";
 import type { Domain } from "@/lib/types";
+import { DomainCabinet } from "./DomainsStory";
+import { Ml, SectionHead } from "./SectionHead";
 
-/** Solid accent per tone for the point cloud (tone accents are rgba strings). */
-const SHAPE_ACCENT: Record<string, string> = {
-  ember: "#e11d2a",
-  midnight: "#6f9cff",
-  moss: "#8fcf7a",
-  graphite: "#ef4444",
-  plum: "#e58fd0",
-};
-
+/** /skills: the same parts cabinet as the home page, under the page's h1. */
 export function Domains({ domains }: { domains: Domain[] }) {
   return (
-    <section id="domains" className="domains" aria-labelledby="domains-title">
-      <header className="section-head section-head--narrow" data-reveal>
-        <h1 id="domains-title" className="section-title">
-          What I build
-        </h1>
-        <p className="section-lede">
-          One engineer, many layers: from the API that charges a card to the drone that
-          sprays a field. Scroll and the field rebuilds itself for each one.
-        </p>
-      </header>
-
-      <div className="domains__list">
-        {domains.map((d) => {
-          const tone = d.background_tone ?? "ember";
-          return (
-            <article
-              key={d.id}
-              className="domain"
-              data-shape={shapeForDomain(d.title)}
-              data-accent={SHAPE_ACCENT[tone] ?? "#e11d2a"}
-              style={{ "--tone": getDomainTone(tone).accent } as React.CSSProperties}
-            >
-              <div className="domain__body" data-reveal>
-                <h3 className="domain__title">{d.title}</h3>
-                {d.description && <p className="domain__text">{d.description}</p>}
-                {d.tools.length > 0 && (
-                  <ul className="tag-list" aria-label={`${d.title} tools`}>
-                    {d.tools.map((tool) => (
-                      <li key={tool} className="tag">
-                        {tool}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            </article>
-          );
-        })}
+    <section id="domains" className="band domains" aria-labelledby="domains-title">
+      <div className="domains__inner">
+        <SectionHead
+          id="domains"
+          level="h1"
+          label="Skills"
+          title="What I build"
+          lede="One engineer, many layers. I pick up whichever one is the most fun to learn next."
+          sticker={<Ml text="പഠിക്കാൻ രസമാണ്" gloss="learning is fun" />}
+        />
+        <DomainCabinet domains={domains} heading="h2" />
       </div>
     </section>
   );

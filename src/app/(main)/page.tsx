@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { CommunityLog } from "@/components/sections/CommunityLog";
 import { Contact } from "@/components/sections/Contact";
+import { Guestbook } from "@/components/sections/Guestbook";
 import { DomainsStory } from "@/components/sections/DomainsStory";
 import { Hero } from "@/components/sections/Hero";
 import { Projects } from "@/components/sections/Projects";
@@ -9,7 +10,6 @@ import { Repos } from "@/components/sections/Repos";
 import { Statement } from "@/components/sections/Statement";
 import { WorkCases } from "@/components/sections/WorkCases";
 import { Writing } from "@/components/sections/Writing";
-import { PointStage } from "@/components/three/PointStage";
 import { profile } from "@/content/site";
 import { getPortfolioContent, getPublishedBlogs } from "@/lib/content";
 import { getGitHubStats } from "@/lib/github";
@@ -37,18 +37,16 @@ export default async function HomePage() {
   return (
     <main id="main">
       <JsonLd data={homeJsonLd(content)} />
-      <div className="stage">
-        <PointStage />
-        <Hero />
-        <Statement text={profile.intro} now={now} />
-        <DomainsStory domains={content.domains} />
-      </div>
+      <Hero />
+      <Statement text={profile.intro} now={now} />
+      <DomainsStory domains={content.domains} />
       <WorkCases items={content.work} />
       <CommunityLog items={content.community} />
       <Projects projects={content.projects} />
       <Repos projects={content.projects} github={github} />
       {/* Hidden until the first post is published: no "coming soon" on the home page. */}
       {posts.length > 0 && <Writing posts={posts} limit={3} />}
+      <Guestbook />
       <Contact />
     </main>
   );

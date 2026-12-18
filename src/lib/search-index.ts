@@ -24,6 +24,7 @@ export async function getSearchIndex(): Promise<SearchItem[]> {
     { group: "Go to", title: "Community", href: "/#community", keywords: "volunteer maker tinkerhub" },
     { group: "Go to", title: "Projects", href: "/#projects", keywords: "gallery built" },
     { group: "Go to", title: "Repos", href: "/#repos", keywords: "github code open source" },
+    { group: "Go to", title: "Guestbook", href: "/#guestbook", keywords: "sign doodle draw whiteboard oppu" },
     { group: "Go to", title: "Contact", href: "/#contact", keywords: "email hire talk" },
   ];
   const pages: SearchItem[] = [

@@ -7,7 +7,7 @@ import { INTRO_DONE } from "@/components/motion/MotionRuntime";
 const KEY = "ss-intro-seen";
 
 /**
- * First-visit intro: Mini Shaan runs along a progress line, then the curtain
+ * First-visit intro: Mini Shaan runs along a tape measure, then the curtain
  * lifts. Once per session, capped at ~1.6s, skipped under reduced motion.
  * The page underneath is fully server-rendered, so crawlers never wait on it.
  * A tiny inline script (in layout) sets `html.intro-skip` before paint on
@@ -52,20 +52,32 @@ export function IntroLoader() {
 
   if (phase === "done") return null;
 
+  const done = phase === "lift";
   return (
-    <div className={`intro${phase === "lift" ? " is-lifting" : ""}`} aria-hidden="true">
+    <div className={`intro${done ? " is-lifting" : ""}`} aria-hidden="true">
       <div className="intro__inner">
+        <p className="intro__note hand">
+          {done ? (
+            <>
+              <span lang="ml">സെറ്റ് ആണ്</span> <span className="intro__gloss">(it&apos;s sorted)</span>
+            </>
+          ) : (
+            "warming up the soldering iron…"
+          )}
+        </p>
         <div className="intro__track">
           <div className="intro__runner" style={{ left: `${pct}%` }}>
-            <MiniShaan state={phase === "lift" ? "wave" : "run-right"} size={96} />
+            <MiniShaan state={done ? "wave" : "run-right"} size={96} />
           </div>
-          <div className="intro__line">
-            <span style={{ transform: `scaleX(${pct / 100})` }} />
+          {/* A tape measure: the case sits at the left, the blade pulls out to the runner. */}
+          <div className="intro__tape">
+            <span className="intro__case" />
+            <span className="intro__blade" style={{ transform: `scaleX(${pct / 100})` }} />
           </div>
         </div>
         <div className="intro__meta">
-          <span>Shaan Shoukath</span>
-          <span className="intro__pct">{String(pct).padStart(3, "0")}</span>
+          <span className="intro__name">Shaan Shoukath</span>
+          <span className="dymo intro__pct">{String(pct).padStart(3, "0")} cm</span>
         </div>
       </div>
     </div>

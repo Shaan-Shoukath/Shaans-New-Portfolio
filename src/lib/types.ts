@@ -76,3 +76,28 @@ export interface HeroImage {
   active: boolean;
   created_at: string;
 }
+
+/** One marker stroke on the guestbook board: colour, width, flat [x,y,x,y,…] in board space. */
+export interface GuestbookStroke {
+  c: string;
+  w: number;
+  p: number[];
+}
+
+/** An approved guestbook mark as the public site reads it (no ip_hash, no status). */
+export interface GuestbookEntry {
+  id: string;
+  name: string;
+  note: string | null;
+  strokes: GuestbookStroke[];
+  width: number;
+  height: number;
+  created_at: string;
+}
+
+/** A guestbook row as the admin sees it. */
+export interface GuestbookRow extends GuestbookEntry {
+  status: "pending" | "approved" | "hidden";
+  approved_at: string | null;
+  ip_hash: string | null;
+}

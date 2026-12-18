@@ -1,5 +1,6 @@
 import { cache } from "react";
-import { productImages, profile, projectCopy, projectExtras, workProducts } from "@/content/site";
+import { productImages, productStats, profile, projectCopy, projectExtras, workProducts, type ProjectStat } from "@/content/site";
+import { repoKey, type RepoCounts } from "@/lib/github";
 import { getPortfolioContent } from "@/lib/content";
 import type { Project } from "@/lib/types";
 
@@ -24,6 +25,10 @@ export type ProjectEntry = {
   links: ProjectLink[];
   featured: boolean;
   isProduct: boolean;
+  /** Single-repo GitHub URL, if any: its stars and forks go on the proof line. */
+  repo?: string;
+  /** Confirmed usage numbers (site.ts projectMeta / productStats). */
+  stats?: ProjectStat[];
 };
 
 /** "makerfaire.in" → "makerfaire-in", "eSIM platform" → "esim-platform". */
@@ -64,6 +69,8 @@ function fromProject(p: Project): Omit<ProjectEntry, "headline" | "answer"> {
     links,
     featured: p.featured,
     isProduct: false,
+    repo: repoKey(p.github_url) ? (p.github_url as string) : undefined,
+    stats: extras.stats,
   };
 }
 
@@ -103,6 +110,7 @@ export function buildProjectEntries(projects: Project[]): ProjectEntry[] {
           links: w.also ? w.also.map((a) => ({ ...linkFor(a.url), label: `${a.name}: ${new URL(a.url).hostname.replace(/^www\./, "")}` })) : [linkFor(w.url as string)],
           featured: true,
           isProduct: true,
+          stats: productStats[w.name],
         };
       })
   );
@@ -136,4 +144,25 @@ export function projectFaq(e: ProjectEntry) {
     });
   }
   return faq.filter((f) => f.a);
+}
+
+/** One label-maker item: `text` is printed on the strip, `spoken` is what a screen reader hears. */
+export type ProofItem = { text: string; spoken: string };
+
+const num = (n: number) => n.toLocaleString("en-US");
+
+/**
+ * The proof line for a project, e.g. "17★ · 3 forks · 1,000+ users": live GitHub
+ * stars and forks (zeros left out) then the confirmed usage stats. Empty = render nothing.
+ */
+export function proofItems(
+  { repo, stats }: { repo?: string | null; stats?: ProjectStat[] },
+  counts: Record<string, RepoCounts>
+): ProofItem[] {
+  const items: ProofItem[] = [];
+  const c = counts[repoKey(repo) ?? ""];
+  if (c?.stars) items.push({ text: `${num(c.stars)}★`, spoken: `${num(c.stars)} GitHub ${c.stars === 1 ? "star" : "stars"}` });
+  if (c?.forks) items.push({ text: `${num(c.forks)} ${c.forks === 1 ? "fork" : "forks"}`, spoken: `${num(c.forks)} ${c.forks === 1 ? "fork" : "forks"}` });
+  for (const s of stats ?? []) items.push({ text: `${s.value} ${s.label}`, spoken: `${s.value} ${s.label}, as of ${s.asOf}` });
+  return items;
 }

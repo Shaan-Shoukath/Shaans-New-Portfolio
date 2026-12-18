@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { GAME_CLOSE, GAME_OPEN } from "./MotionRuntime";
 
 const FINE = "(hover: hover) and (pointer: fine)";
 const INTERACTIVE = "a, button, [role='button'], summary, label, select, [data-cursor]";
@@ -8,11 +9,13 @@ const TEXT_FIELD =
   "textarea, [contenteditable=''], [contenteditable='true'], input:not([type='button']):not([type='submit']):not([type='checkbox']):not([type='radio']):not([type='range'])";
 
 /**
- * Pointer: a single red dot locked to the mouse (no trailing element, so it can
+ * Pointer: a single safety-orange dot with a dark rim (reads on the mat, on paper
+ * and in both themes), locked to the mouse (no trailing element, so it can
  * never lag or detach). It morphs into a ring over interactive elements and a
  * labelled pill over [data-cursor-label]. Press G to toggle the 12-column grid.
  * Mouse/trackpad only: touch, pen-without-hover and reduced motion keep the
- * system cursor.
+ * system cursor. While the hero game is open (html.game-open) the system cursor
+ * comes back, so the dot never sits on top of the play field.
  */
 export function Cursor() {
   const cursor = useRef<HTMLDivElement>(null);
@@ -23,11 +26,22 @@ export function Cursor() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
+      if (document.documentElement.classList.contains("game-open")) return;
       if (t.closest("input, textarea, [contenteditable]") || e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === "g" || e.key === "G") setGrid((v) => !v);
     };
+    const root = document.documentElement;
+    const onGameOpen = () => root.classList.add("game-open");
+    const onGameClose = () => root.classList.remove("game-open");
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener(GAME_OPEN, onGameOpen);
+    window.addEventListener(GAME_CLOSE, onGameClose);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener(GAME_OPEN, onGameOpen);
+      window.removeEventListener(GAME_CLOSE, onGameClose);
+      root.classList.remove("game-open");
+    };
   }, []);
 
   // Follow the device: plugging a mouse into a tablet (or unplugging it) flips the mode.

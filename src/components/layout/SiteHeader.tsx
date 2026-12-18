@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Search } from "lucide-react";
+import { ArrowUpRight, Moon, Search, Sun } from "lucide-react";
 import { PALETTE_OPEN } from "@/components/layout/CommandPalette";
 import { scrollToId } from "@/components/motion/MotionRuntime";
 
@@ -14,8 +14,65 @@ const homeLinks = [
   { id: "projects", label: "Projects" },
 ];
 
+type Theme = "light" | "dark";
+const THEME_KEY = "bench-theme";
+
+/** The theme on screen: a saved choice (html[data-theme]) or the system setting. */
+function currentTheme(): Theme {
+  const set = document.documentElement.dataset.theme;
+  if (set === "light" || set === "dark") return set;
+  return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+}
+
 /**
- * Site header: wordmark, section links, one CTA. Hides while scrolling down,
+ * Rocker switch for the bench light. The knob position comes from CSS (the same
+ * html[data-theme] / system rules as the palette), so it is right before hydration;
+ * React only keeps aria-checked and the label in step.
+ */
+function ThemeSwitch() {
+  const [theme, setTheme] = useState<Theme>("dark");
+
+  useEffect(() => {
+    setTheme(currentTheme());
+    const media = window.matchMedia("(prefers-color-scheme: light)");
+    const sync = () => setTheme(currentTheme());
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
+
+  const flip = () => {
+    const next: Theme = currentTheme() === "light" ? "dark" : "light";
+    document.documentElement.dataset.theme = next;
+    try {
+      localStorage.setItem(THEME_KEY, next);
+    } catch {}
+    setTheme(next);
+  };
+
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={theme === "light"}
+      aria-label="Light theme"
+      title={theme === "light" ? "Lights off" : "Lights on"}
+      className="theme-switch"
+      onClick={flip}
+      data-cursor="link"
+    >
+      <span className="theme-switch__plate" aria-hidden="true">
+        <Moon className="theme-switch__icon theme-switch__icon--dark" />
+        <Sun className="theme-switch__icon theme-switch__icon--light" />
+        <span className="theme-switch__knob" />
+      </span>
+    </button>
+  );
+}
+
+/**
+ * Site header: a tool rail along the top edge of the bench. Stencil wordmark,
+ * section links (the current one gets a label-maker strip), search, the light
+ * switch and one CTA. Hides while scrolling down,
  * returns on scroll up. On phones the links move into a full-screen menu.
  */
 export function SiteHeader({ resumeUrl }: { resumeUrl: string }) {
@@ -118,12 +175,15 @@ export function SiteHeader({ resumeUrl }: { resumeUrl: string }) {
       className={`site-header${hidden && !open ? " is-hidden" : ""}${solid ? " is-solid" : ""}`}
       data-lenis-prevent={open ? "" : undefined}
     >
-      {!onHome && (
-        <Link href="/" className="site-header__home" onClick={() => setOpen(false)}>
-          Shaan Shoukath
-        </Link>
-      )}
-      <span className="site-header__spacer" aria-hidden="true" />
+      <Link
+        href="/"
+        className="site-header__mark"
+        onClick={() => setOpen(false)}
+        aria-label={onHome ? "Shaan Shoukath, back to top" : "Shaan Shoukath, home"}
+      >
+        <span className="site-header__mark-full">Shaan Shoukath</span>
+        <span className="site-header__mark-short" aria-hidden="true">S/S</span>
+      </Link>
 
       <nav aria-label="Primary" className={`site-header__nav${open ? " is-open" : ""}`} inert={mobile && !open}>
         <ul>
@@ -168,7 +228,8 @@ export function SiteHeader({ resumeUrl }: { resumeUrl: string }) {
           <span className="site-header__search-text">Search</span>
           <kbd aria-hidden="true">⌘K</kbd>
         </button>
-        <Link href="/#contact" onClick={(e) => go(e, "contact")} className="site-header__cta">
+        <ThemeSwitch />
+        <Link href="/#contact" onClick={(e) => go(e, "contact")} className="btn btn--primary site-header__cta">
           Let&apos;s talk
           <ArrowUpRight aria-hidden="true" />
         </Link>

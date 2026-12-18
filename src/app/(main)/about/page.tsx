@@ -80,8 +80,12 @@ export default async function AboutPage() {
           about: { "@id": `${siteConfig.url}/#person` },
         }}
       />
-      <article className="prose-page">
+      <article className="prose-page sheet-page paper taped">
+        <p className="dymo">About</p>
         <h1>Engineer from Kochi who builds the whole stack.</h1>
+        <p className="prose-page__note hand" aria-hidden="true">
+          the fact sheet. the fun version is on the home page.
+        </p>
         <p className="lead">
           Shaan Shoukath is a backend engineer and solution architect from {profile.location}.{" "}
           {profile.currentRoles.map((r, i) => {
@@ -172,7 +176,7 @@ export default async function AboutPage() {
         <h2>Questions people ask</h2>
         {faqs.map((f) => (
           <section key={f.q}>
-            <h3 style={{ marginTop: "1.75rem", fontWeight: 600, color: "var(--ink)" }}>{f.q}</h3>
+            <h3>{f.q}</h3>
             <p>{f.a}</p>
           </section>
         ))}

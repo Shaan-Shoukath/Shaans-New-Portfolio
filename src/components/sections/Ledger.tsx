@@ -1,6 +1,8 @@
 /**
- * Lab-notebook section: a sticky label column (index, title, lede, a count line,
- * optional controls) beside a dense list. Every section below the bench uses it.
+ * Notebook section: a sticky label column on the mat (strip, stencil title,
+ * lede, a count strip, optional controls) beside a sheet of paper holding the
+ * list. `sheet` picks the paper: a ruled notebook page (roles, writing) or a
+ * parts list (repos).
  */
 export function Ledger({
   id,
@@ -9,7 +11,9 @@ export function Ledger({
   title,
   lede,
   count,
+  note,
   side,
+  sheet = "notebook",
   level: Heading = "h2",
   className = "",
   children,
@@ -20,10 +24,13 @@ export function Ledger({
   label: string;
   title: string;
   lede: string;
-  /** One mono line of real numbers under the lede. */
+  /** Real numbers only, on a label-maker strip under the lede. */
   count?: string;
-  /** Extra controls in the sticky column (filter chips). */
+  /** A small marker note or sticker under the count (memes and Malayalam live here). */
+  note?: React.ReactNode;
+  /** Extra controls in the sticky column (links). */
   side?: React.ReactNode;
+  sheet?: "notebook" | "parts";
   level?: "h1" | "h2";
   className?: string;
   children: React.ReactNode;
@@ -32,17 +39,18 @@ export function Ledger({
     <section id={id} className={`band ledger-band ${className}`} aria-labelledby={`${id}-title`}>
       <div className="ledger">
         <header className="ledger__side">
-          <p className="ledger__index" data-scramble>
+          <p className="dymo ledger__index" data-scramble>
             {index ? `${index} / ${label}` : label}
           </p>
           <Heading id={`${id}-title`} className="ledger__title" data-split="title">
             {title}
           </Heading>
           <p className="ledger__lede">{lede}</p>
-          {count && <p className="ledger__count">{count}</p>}
+          {count && <p className="dymo dymo--orange ledger__count">{count}</p>}
+          {note && <div className="ledger__note">{note}</div>}
           {side}
         </header>
-        <div className="ledger__main">{children}</div>
+        <div className={`ledger__main paper taped sheet sheet--${sheet}`}>{children}</div>
       </div>
     </section>
   );

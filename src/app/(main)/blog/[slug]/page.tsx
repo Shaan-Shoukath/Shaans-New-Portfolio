@@ -78,8 +78,9 @@ export default async function PostPage({ params }: Props) {
         <Link href="/blog" className="post__back">
           <ArrowLeft aria-hidden="true" /> All posts
         </Link>
+        <div className="post__sheet sheet-page paper taped">
         <header className="post__head">
-          <p className="gh-meta">
+          <p className="post__meta">
             <time dateTime={blog.created_at}>{postDate(blog.created_at)}</time>
             <span>{readingMinutes(blog.content)} min read</span>
             {blog.tags.map((t) => (
@@ -101,6 +102,7 @@ export default async function PostPage({ params }: Props) {
           />
         )}
         <PostBody content={blog.content} />
+        </div>
       </article>
     </PageShell>
   );

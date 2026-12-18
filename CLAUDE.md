@@ -22,18 +22,18 @@ Copy `.env.example` to `.env.local`:
 - `ADMIN_EMAIL` / `ADMIN_PASSWORD` — admin account.
 - Optional analytics: `NEXT_PUBLIC_CLARITY_ID`, `NEXT_PUBLIC_FIREBASE_API_KEY`, `_AUTH_DOMAIN`, `_PROJECT_ID`, `_STORAGE_BUCKET`, `_MESSAGING_SENDER_ID`, `_APP_ID`, `_MEASUREMENT_ID`.
 - Optional search console: `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`, `NEXT_PUBLIC_BING_SITE_VERIFICATION`.
-- Optional `GITHUB_TOKEN`: a fine-grained token with public read-only access, used for the "On GitHub" block. Without it the block is hidden.
+- Optional `GITHUB_TOKEN`: a fine-grained token with public read-only access, used for the "On GitHub" block and the stars/forks on project cards. Without it both are hidden.
+- Optional `GUESTBOOK_SALT`: salt for hashing guestbook IPs.
 
 ## Architecture
 
 ### Routes
-- `src/app/(main)/`: public pages. `page.tsx` (home), `about` (long-form + FAQ JSON-LD), `projects`, `skills`, `contact`, `blog`, `blog/[slug]`, `resume`, `simple`. The layout adds `SiteHeader`, `IntroLoader`, `Cursor`, `MotionRuntime`, `Analytics` and loads `portfolio.css` (public-only styles).
-- `src/app/admin/`: Supabase CMS for exactly what the site reads: Domains, Experience, Projects and Blogs. It is protected by `src/middleware.ts`, `useAdminGuard` and RLS.
+- `src/app/(main)/`: public pages. `page.tsx` (home), `about` (long-form + FAQ JSON-LD), `projects`, `skills`, `contact`, `blog`, `blog/[slug]`, `resume`, `simple`. The layout adds `SiteHeader`, `IntroLoader`, `Cursor`, `MotionRuntime`, `Analytics`, wraps everything in `.bench` and loads the `bench/*.css` files (public-only styles).
+- `src/app/admin/`: Supabase CMS for exactly what the site reads: Domains, Experience, Projects, Blogs and the Guestbook queue. It is protected by `src/middleware.ts`, `useAdminGuard` and RLS.
   - Every save, publish toggle and delete calls `refreshSite()` (`admin/actions.ts`, a server action that checks the Supabase session). It revalidates every page plus the feed, sitemap and llms routes, so edits go live at once instead of after the hourly ISR.
   - The old About and Hero Images screens were removed: nothing on the revamped site read them. The intro lives in `site.ts`.
   - Blog editor: Markdown with Write/Preview. The preview uses the same `PostBody` as the live page. There's a cover upload, and images can be inserted with the button, pasted or dropped; they go to Storage `portfolio/blog/`. `![alt](url "Caption")` adds a caption. A post's date is set when it is first published.
-- `/simple`: hidden "career story" (linked from no nav, only the sitemap and both llms files). It's a one-column, fuadsan.in-style page: bench banner with "Engineering anything." in HTML, intro, then chapters `#story-now`, `-before`, `-built`, `-community`, `-domains`, `-contact`. Everything comes from `getPortfolioContent` and `site.ts`. JSON-LD is a breadcrumb plus a ProfilePage pointing at `#person`. `/about` stays the fact sheet + FAQ.
-  - Banner: `public/simple/bench-banner.webp` (2400×840) and `bench-banner-mobile.webp` (1400×760, ≤640px via `<picture>` + `getImageProps`) are static renders of the real Workshop. To regenerate: headless Chromium, 2400×1000 viewport, `reducedMotion: 'reduce'` (skips the loader, static frame), wait for `.point-field.is-ready canvas`, hide `.site-header, .hero__text, .scroll-progress`, screenshot `.point-stage`. Crop y 60–900 (desktop) and x 520–1920 / y 100–860 (mobile), then `cwebp -q 80`.
+- `/simple`: hidden "career story" (linked from no nav, only the sitemap and both llms files). It's a one-column, fuadsan.in-style page: CSS banner ("The story so far"), intro, then chapters `#story-now`, `-before`, `-built`, `-community`, `-domains`, `-contact`. Everything comes from `getPortfolioContent` and `site.ts`. JSON-LD is a breadcrumb plus a ProfilePage pointing at `#person`. `/about` stays the fact sheet + FAQ.
 - `src/app/llms.txt`, `src/app/llms-full.txt`: route handlers built by `src/lib/llms.ts`. They include the GitHub line, the most active repos and the post list.
 - `src/app/feed.xml`: RSS 2.0 of published posts. Every page links it through `alternates.types` in `createPageMetadata`.
 - Blog: `/blog` and `/blog/[slug]` are server-rendered from `getPublishedBlogs` / `getBlog` in `content.ts` (cookie-less, ISR 1h). `/blog` has `Blog` JSON-LD and each post has `BlogPosting`. Post Markdown renders through `src/components/blog/PostBody.tsx`: react-markdown + GFM with no raw HTML, sugar-high code highlighting (tokens themed in `post-body.css`), and lazy images with captions.
@@ -49,47 +49,36 @@ Copy `.env.example` to `.env.local`:
 - `supabase/migrations/008_portfolio_revamp.sql` is generated from `site.ts`. It is non-destructive: old rows are unpublished, never deleted, and it is safe to re-run. Regenerate it whenever `site.ts` changes and should be pushed to the DB.
 - Migrations are tracked by the Supabase CLI. The project is linked as `qmvqdmannocfkohbhtku` ("Portfolio"). 001–008 were marked applied with `migration repair` on 2026-11-26, because they ran before tracking existed. For DB changes, add a new numbered migration (e.g. `009_oxpel_end_date.sql`), then run `supabase db push --remote --dry-run` and `supabase db push --remote`. Don't edit an already-applied file and expect it to re-run. Keep 008 in sync with `site.ts` anyway, as the full re-seed reference.
 
+### Design: "the bench" (revamped 2026-12-18)
+The whole public site is Shaan's workbench seen from above: a green cutting mat (`.bench` wrapper in `(main)/layout.tsx`), things on paper taped down, stats on label-maker strips, notes in marker. One accent, safety orange. Tone: a Kochi engineer who hops domains on purpose to learn what's fun; meme-y in the small stuff (stickers, notes, empty states, game over, 404), never in place of facts.
+- Styles live in `src/app/(main)/bench/`: `base.css` (tokens + primitives: `.paper` with `--tilt`, `.taped`, `.dymo`/`.dymo--orange`, `.tag`, `.hand`, `.stencil`, `.bench-head`, `.btn--primary/--ghost`, `.ml`), then `sections.css`, `hero.css`, `projects.css`, `guestbook.css`. `globals.css` keeps the admin's dark tokens and `.glass`; the admin keeps its old look.
+- Themes: dark (green mat) and light (pale mat). System setting by default; the header rocker switch writes `html[data-theme]` + localStorage `bench-theme`, applied before paint by `THEME_SCRIPT` in the root layout. Paper, label tape and the whiteboard are the same in both. Use only mat tokens (`--mat`, `--mat-ink`, `--mat-ink-2`, `--mat-line*`, `--mat-mark`) for anything on the mat; orange is never text on the light mat.
+- Fonts (root layout, next/font): Big Shoulders Stencil (`--font-display`), Atkinson Hyperlegible Next (`--font-sans`), Martian Mono with the width axis (`--font-mono-ui`, label strips), Gochi Hand (`--font-hand`, never body copy). Malayalam: Baloo Chettan 2 (`--font-ml`) and Chilanka (`--font-ml-hand`), Malayalam subset only, so they load only where Malayalam letters appear; they sit in every font stack as fallbacks.
+- Malayalam: always `lang="ml"` plus an English gloss (`Ml` helper in `SectionHead.tsx`); buttons and labels stay English. Use only checked words/phrases (adipoli, poli, kidu, machaane, enthaa mone, set aanu, shariyaakkaam, pani kitti, oru chaaya kudichaalo?, chaaya, oppu, nandi, padikkaan rasamaanu, ithokke enthu); have a native speaker check anything new.
+- Mini Shaan (`public/mini-shaan/sheet-v1.webp`, 8×9 cells of 144×156, CSS `steps()` in `sections.css`) is the owner's personal mark: loader, 404 meme, hero handheld, game and guestbook. Ask before adding him elsewhere.
+
 ### Home page sections (`src/components/sections/`)
-Order: `Hero` → `Statement` → `DomainsStory` (all inside `.stage` with the 3D canvas) → `WorkCases` → `CommunityLog` → `Projects` → `Repos` → `Writing` (only when a post is published) → `Contact`. Section labels are numbered on the home page (`01 / About` … `07 / Contact`); standalone pages drop the number.
-- Below the bench the layout is a lab notebook (inspired by tinkeringdao.dev, kept in the noir + red field): `Ledger` is a two-column section with a sticky label column (index, title, lede, a mono count line, optional `side` links) beside a dense list. At ≤900px the column stacks and stops sticking. Work, Community, Repos and Writing use it; Statement, Projects and Contact keep `SectionHead`.
-- `Hero`: name h1 + "Engineering anything." (`data-split="hero"`) + brief.
-- `Statement`: "Currently" roles beside the intro.
-- `DomainsStory`: pinned scrollytelling. Scroll progress picks the active domain and calls `emitShape`, which drives the 3D camera.
-- `WorkCases` / `CommunityLog` → `RoleRows` (`RoleBlocks.tsx`): one row per role (when · org · role · place) on native `<details>`, so it works without JS and every word stays in the HTML. Current day jobs (and the lead community role) start unfolded; the rest are folded. Each row has `id="role-<id>"`; a `/#role-…` link unfolds it. `::details-content` + `interpolate-size` animate the height where supported. `MotionRuntime` calls `ScrollTrigger.refresh()` after any `<details>` toggle, because the pinned gallery and the paper-theme trigger sit below.
-- `Projects`: at 1024px and up, a pinned horizontal gallery driven by scroll. Below that, the same track is a native swipe row (scroll-snap, the next card peeks in). The screenshot links to the project (`aria-hidden`, out of tab order; the pills stay the accessible links). Only the first two screenshots load eagerly. Featured projects + shipped work products only.
-- `Repos` (server) + `RepoIndex` (client): "On GitHub" repos and the non-featured projects as one list with filter chips (backend / hardware / web / apps / tools, only those with rows). Category is a keyword match in `Repos.tsx` (`CATEGORIES`, first match wins). Chips only set `hidden`, so all rows are in the HTML. The count line is the GitHub sentence.
-  - GitHub data (`src/lib/github.ts`, GraphQL, cached 24h) only counts public non-fork repos he has committed to, owned by `github.user` or one of `github.orgs` in `site.ts`. An org's popular repo he never touched must not count.
-  - Featured repos need at least `minCommits` (10) of his commits. They rank by stars, counting only stars at or above `minStars` (5), then by commits, with at most two per account. Without `GITHUB_TOKEN` only the site's experiments show.
-- `Writing`: dense journal rows (title, then tag · minutes · date). The home page shows 3 (`limit`) with a "Full archive" link; `/blog` shows all with an h1, excerpts and an empty state.
-- `Contact`: one clear action (email, LinkedIn) and socials.
-- `Domains` (static list) is used only by `/skills`. `ResumeSection` is used by other pages.
+Order: `Hero` → `Statement` → `DomainsStory` → `WorkCases` → `CommunityLog` → `Projects` → `Repos` → `Writing` (only when a post is published) → `Guestbook` → `Contact`.
+- `Hero`: h1 `.hero__name` (name on two tape strips, `data-split="hero"`), `.hero__desc` = `profile.brief`, the one-line intro (LCP element, never opacity 0), a marker note about hopping domains, and `Handheld` (CSS/SVG console with a static attract screen and the Play button).
+- `Statement`: intro on a ruled index card, "Currently" roles on label strips.
+- `DomainsStory`: server component, no pin: "I hop domains on purpose", one labelled drawer per domain (`DomainCabinet`, also used by `/skills` via `Domains`).
+- `WorkCases` / `CommunityLog` → `RoleRows` (`RoleBlocks.tsx`) inside `Ledger` (label column on the mat beside a taped sheet; `sheet="notebook"` or `"parts"`). One native `<details>` row per role; current jobs start open. `id="role-<id>"`; a `/#role-…` link unfolds it. `MotionRuntime` refreshes ScrollTrigger after any toggle.
+- `Projects` (async server component): each project is a taped print + luggage tag + a proof strip (`ProofLine`). ≥1024px: pinned horizontal gallery (`[data-gallery]` / `.gallery__track`, pinned in `MotionRuntime`); below that a native swipe row (scroll-snap). The first two screenshots load eagerly. Decorative stickers go by card position.
+- Proof strips: live GitHub stars/forks from `getRepoCounts` (`src/lib/github.ts`, one aliased GraphQL query, 24h cache, needs `GITHUB_TOKEN`) plus usage numbers from `stats` in `projectMeta` / `productStats` in `site.ts` (`{label, value, asOf, source?}`). **Only real, owner-confirmed numbers**; they are empty until he supplies them. Zero counts are omitted.
+- `Repos` + `RepoIndex`: parts list with label-strip filter chips. GitHub rules (unchanged): only public non-fork repos he committed to, owned by `github.user` or `github.orgs`; featured need ≥10 commits, rank by stars ≥5 then commits, max two per account.
+- `Writing`: notebook rows; home shows 3, `/blog` shows all.
+- `Guestbook`: see below. `Contact`: a parcel label (email, LinkedIn, socials) with the chai sticker.
 
-### 3D workbench (`src/components/three/`)
-- `PointStage` mounts `Workshop` lazily: dynamic import after `requestIdleCallback`, and only with WebGL and no Save-Data. three.js stays in its own chunk.
-- `Workshop.tsx`: on touch devices it renders at a 1.25 pixel ratio with no antialiasing and no pointer parallax. One renderer drawing an outlined blueprint-noir bench (fills plus `EdgesGeometry` lines, fog, grid) with one object per station: server rack, laptop, phone, drone, AI hologram, ESP32 board.
-  - The camera lerps between `SHOTS`, and the active station's edges take its accent.
-  - Rendering pauses offscreen or when the tab is hidden, and draws static frames under reduced motion.
-  - Teardown disposes every geometry and material.
-- `stations.ts`: `ShapeName` + `shapeForDomain(title)` keyword mapping.
-- `shape-events.ts`: window event bus (`emitShape`, `latestShape`) so a late-mounting canvas starts on the right shot. `[data-shape]` elements (the hero) are observed by `PointStage`.
+### Game: "Drone run over Kochi" (`src/components/game/`)
+- `Handheld` (server) draws the console; `GameLauncher` (client, the only game code in the first bundle) owns the Play button and a modal `<dialog>`; `DroneRun` + `engine.ts` load through `next/dynamic` on click (prefetched on pointerenter/focus).
+- Opening dispatches `game:open` (Lenis stops, `html.game-open` restores the system cursor), closing dispatches `game:close`.
+- `engine.ts`: fixed 1/120 s step, DPR capped at 2, pauses when hidden. Hold Space/↑/W or press the canvas to climb. Best score in localStorage `kochi-drone-best`; "New best" only when an earlier best is beaten.
 
-### Motion (`src/components/motion/`)
-- `MotionRuntime`: Lenis driven by `gsap.ticker` and synced to ScrollTrigger.
-  - SplitText masked reveals for `[data-split]`, batched `[data-reveal]` entrances, and scrubbed clip-path opening for `[data-band-open]` bands.
-  - Hero timeline held until the loader dispatches `INTRO_DONE`.
-  - Magnetic (`data-magnetic`) and spotlight (`data-spotlight`) helpers.
-  - Everything sits inside `gsap.context` and is reverted on unmount. Reduced motion skips it all.
-- `Cursor`: one red dot locked to the pointer (no trailing element). It becomes a ring over interactive elements and a labelled pill over `[data-cursor-label]`. Mouse/trackpad only (`(hover: hover) and (pointer: fine)`, re-checked on change); touch and reduced motion keep the system cursor. Right-click, blur, drag and window-leave are all handled.
-- Bench light: `MotionRuntime` writes `--bench` on `.point-stage` from scroll. The 3D field dims behind the statement, returns for the domains story, and fades out before the work band. The statement has no background while `js-motion` is set, so no opaque sheet slides over the bench.
-- Content is visible by default. The only pre-hidden element is the hero title (`html.js-motion`, set by the inline script in the root layout), and it has a CSS failsafe.
-
-### Layout (`src/components/layout/`)
-- `SiteHeader`: wordmark, section links (scroll via `scrollToId`), "Let's talk" CTA, mobile menu. It hides on scroll down.
-  - The solid background and blur live on `.site-header::before`. `backdrop-filter` on the header itself would make it the containing block of the fixed menu overlay, which then collapses to header height after scrolling.
-  - Phone menu (≤900px): the closed nav is `inert`. While open, the header's siblings are `inert`, Tab wraps inside the header, and Escape closes and refocuses the button. Phone-only extras are `.site-header__more` (Blog, Resume, Contact) and a `Shaan Shoukath` home link on non-home pages.
-- `IntroLoader`: first visit per session only. Mini Shaan runs along a progress bar (~1.5s), then the curtain lifts. `INTRO_SKIP_SCRIPT` in the root layout marks repeat visits before paint. **Mini Shaan appears only in the loader and in the 404 meme** (`src/app/not-found.tsx`: two panels, `wait` shrug then `facepalm`). The sprite is `public/mini-shaan/sheet-v1.webp` (8×9 cells, 144×156), animated by CSS `steps()` in `MiniShaan.tsx`.
-- `PageShell`: `<main>` wrapper for standalone pages.
-- `CommandPalette`: ⌘K / Ctrl+K / `/` (or the header's Search button, via the `palette:open` window event). A native modal `<dialog>` (focus trap, Escape, inert page) with an ARIA combobox + listbox. Its items come from `getSearchIndex()` (`src/lib/search-index.ts`), built on the server in `(main)/layout.tsx` from the same cached content as the pages: sections, pages, projects and work products, roles, posts, and outside links. `/#…` items scroll through `scrollToId` on the home page; `http…` opens a new tab. While open, Lenis is stopped and the system cursor comes back (`html.palette-open`), because the custom cursor sits under the dialog's top layer.
+### Guestbook (`src/components/guestbook/`, `src/app/api/guestbook/route.ts`, migration 011)
+- Visitors draw (320×200 board, 4 marker colours, 3 widths) and/or write a note, plus a name. `POST /api/guestbook`: zod, honeypot `website`, 3 per IP per 10 min (in-memory, resets on cold start), IP stored only as a salted hash (`GUESTBOOK_SALT`).
+- Table `guestbook`: RLS + column grants; anon can insert only pending rows and read only approved rows (never `ip_hash`); trigger `guestbook_before_insert` forces pending and caps the queue at 300. Doodles are stroke JSON, drawn as inline SVG.
+- The wall is server-rendered (`getGuestbookWall` in `src/lib/guestbook.ts`, cookie-less, ISR). The visitor's own pending marks live in localStorage `bench-guestbook-mine`.
+- `/admin/guestbook`: approve / hide / delete; changes call `refreshSite()`.
 
 ### SEO / GEO
 - `src/lib/seo.ts`: `siteConfig` (www canonical), `createPageMetadata`, `breadcrumbJsonLd`, `personJsonLd` (worksFor Lascade + LNO, memberOf TinkerHub + Maker Faire Kochi, alumniOf CUSAT), `websiteJsonLd`, and `homeJsonLd` (ProfilePage + roles + ItemList of projects and shipped products).
@@ -99,24 +88,19 @@ Order: `Hero` → `Statement` → `DomainsStory` (all inside `.stage` with the 3
 ### Analytics
 `src/components/analytics/Analytics.tsx`: Microsoft Clarity (`next/script` lazyOnload) and Firebase Analytics, dynamically imported after load and idle. Firebase logs `outbound_click` (it uses `data-track` labels). Both are no-ops without their env vars.
 
-### Styling
-- Tailwind v4 in `globals.css`: tokens, base, film grain, `.glass` (used by admin), scrollbar and selection only.
-- Public styles live in `src/app/(main)/portfolio.css`.
-- Theme: noir `#050505` / `#e8e8e8` with red `#dc2626`. Fonts: Space Grotesk (display), Inter (body), Instrument Serif italic (one accent word per heading), DM Mono (data such as dates and coordinates).
-- Caching: `next.config.ts` sends immutable headers for `/mini-shaan/*` (bump the filename when the art changes).
-- Images: `next/image` only optimizes `https://*.supabase.co/storage/v1/object/public/**` (all live images come from there) and keeps results for a day. An image from any other host must be added to `remotePatterns` first, or the page errors.
-- Performance rules (measured 2026-12-17): the hero name and brief slide in but never start at opacity 0, because the brief is the LCP element (a fade pushed LCP to 3.6s, now ~0.5s on repeat visits). Gallery screenshots are all `loading="lazy"`. Instrument Serif loads only the italic. First-visit LCP is bound by the intro loader by design.
+### Motion and layout
+- `MotionRuntime` (`src/components/motion/`): Lenis on `gsap.ticker` synced to ScrollTrigger; SplitText for `[data-split]`, batched `[data-reveal]` entrances, the hero timeline (held until the loader's `INTRO_DONE`), the projects pin, scramble on section labels. Stops Lenis on `game:open` and the palette. Everything in `gsap.context`; reduced motion skips it all. Content is visible by default; only the hero title is pre-hidden (`html.js-motion`) with a CSS failsafe.
+- `Cursor`: one orange dot with a dark rim (reads on mat and paper), a ring over interactive elements and a label strip over `[data-cursor-label]`. Fine pointers only; hidden while the game or palette is open.
+- `SiteHeader`: stencil wordmark (S/S under 380px), section links, theme switch, "Let's talk". Hides on scroll down. Background on `.site-header::before` (backdrop-filter on the header itself breaks the fixed phone menu). Phone menu (≤900px): closed nav is `inert`; open makes siblings `inert`, wraps Tab, Escape closes.
+- `IntroLoader`: first visit per session; Mini Shaan runs along a tape measure. `INTRO_SKIP_SCRIPT` marks repeat visits before paint.
+- `CommandPalette`: ⌘K / Ctrl+K / `/` or the header button (`palette:open`). Native modal `<dialog>` with ARIA combobox; items from `getSearchIndex()` built on the server.
 
-### Mobile
-- Everything after the `Phones & tablets` banner at the end of `portfolio.css` is the mobile layer.
-  - `main` and `.stage` use `overflow-x: clip` (clip keeps sticky working).
-  - The viewport is `viewportFit: cover`, with safe-area padding on the header and gutters.
-  - On `(pointer: coarse)`: 44px minimum tap targets, pressed states, no tap flash, and no film grain.
-  - On short landscape (`max-height: 520px`): a compact domain story.
-- `ScrollTrigger.config({ ignoreMobileResize: true })` stops re-measuring when the iOS/Android browser bars move.
-- Domain story on ≤1023px: the text block sits on its own opaque panel (`.story__inner`) so the bench never runs through copy. On ≤640px the story is `count × 50svh + 100svh`. `DomainsStory` measures travel against the pin's real height, not `innerHeight`.
-- Project screenshots and credits resolve through `projectExtras(p)` (`site.ts`): it uses the id, then falls back to the title, because CMS rows have UUIDs.
-- Check every phone width (320, 360, 375, 390, 430), landscape 844×390, and 768/1000/1280 before shipping layout changes.
+### Styling, performance, mobile
+- Caching: immutable headers for `/mini-shaan/*` (bump the filename when the art changes). `next/image` only optimizes Supabase Storage URLs; add any other host to `remotePatterns` first.
+- The hero name and intro slide in but never start at opacity 0 (the intro is the LCP element). The game loads on Play only, so the first load stays small; nothing on the home page fetches content on the client.
+- Mobile layer is at the end of `bench/sections.css` (and per file): `main { overflow-x: clip }`, `viewportFit: cover` with safe-area padding, 44px targets and no tap flash on `(pointer: coarse)`. `ScrollTrigger.config({ ignoreMobileResize: true })`.
+- Project screenshots and credits resolve through `projectExtras(p)` (`site.ts`): id first, then title (CMS rows have UUIDs).
+- Check widths 320, 360, 375, 390, 430, landscape 844×390, and 768/1000/1280, in both themes, before shipping layout changes.
 
 ### Conventions
 - Path alias `@/*` → `src/*`. shadcn/Base UI primitives live in `src/components/ui/`.

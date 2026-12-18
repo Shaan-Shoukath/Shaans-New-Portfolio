@@ -9,8 +9,8 @@ import type { Domain, Experience, Project } from "@/lib/types";
 export const profile = {
   name: "Shaan Shoukath",
   headline: "Backend engineer and solution architect from Kochi, Kerala.",
-  brief:
-    "Robots, drones, apps, websites, IoT and AI, plus the backends that tie them together. Built from Kochi, India.",
+  // The hero's one-line intro: who he is, in one sentence.
+  brief: "I'm Shaan, an engineer from Kochi. I write the code, solder the board, and ship the thing.",
   intro:
     "Hi, I'm Shaan, an engineer from Kochi, India. I build robots, drones, apps, websites, IoT devices, AI, and the backends that tie them together, and I'm not tied to any one stack. I like niche domains, new tools, and the research and product side as much as the building. I work as a backend engineer at Lascade and a solution architect at LNO Technologies. Outside work I volunteer in the maker community: I run hardware at TinkerSpace, organize Maker Faire Kochi, mentor hackathon teams, and build with my inner circle.",
   location: "Kochi, Kerala, India",
@@ -322,7 +322,22 @@ const IMG_BASE = process.env.NEXT_PUBLIC_SUPABASE_URL
   : "/projects";
 const img = (file: string) => `${IMG_BASE}/${file}`;
 
-export const projectMeta: Record<string, { image?: string; role?: string }> = {
+/**
+ * A usage number for a project's proof line, e.g. { label: "users", value: "1,000+", asOf: "2026-12" }.
+ * Only real, checkable figures: `asOf` is when it was counted, `source` where (analytics, store console).
+ */
+export type ProjectStat = { label: string; value: string; asOf: string; source?: string };
+
+export type ProjectExtras = {
+  image?: string;
+  role?: string;
+  /** Usage numbers (users, installs, downloads). Nothing renders when absent. */
+  stats?: ProjectStat[];
+};
+
+// Usage stats: fill in `stats` per project below (and in `productStats` for work
+// products) once the numbers are confirmed. GitHub stars and forks are fetched live.
+export const projectMeta: Record<string, ProjectExtras> = {
   // Versioned and served from /public so a new capture replaces the admin upload (old file: spaceworks.webp in Storage).
   spaceworks: { image: "/projects/spaceworks-v2.webp", role: "Creator & maintainer" },
   makerfaire: { image: img("makerfaire.webp"), role: "Built it · core organizer" },
@@ -335,9 +350,12 @@ export const projectMeta: Record<string, { image?: string; role?: string }> = {
  * CMS rows use UUIDs, so fall back to matching the site.ts project by title.
  * A screenshot here wins over an admin upload (the curated capture is the source of truth).
  */
-export function projectExtras(p: Pick<Project, "id" | "title">): { image?: string; role?: string } {
+export function projectExtras(p: Pick<Project, "id" | "title">): ProjectExtras {
   return projectMeta[p.id] ?? projectMeta[fallbackProjects.find((f) => f.title.toLowerCase() === p.title.toLowerCase())?.id ?? ""] ?? {};
 }
+
+/** Usage numbers for products shipped at work, keyed by product name (workProducts). Empty until confirmed. */
+export const productStats: Record<string, ProjectStat[]> = {};
 
 /**
  * Search copy per project page, keyed by slug: a descriptive headline for the <title>

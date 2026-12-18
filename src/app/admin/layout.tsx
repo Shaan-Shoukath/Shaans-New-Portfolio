@@ -42,6 +42,7 @@ import {
   FolderKanban,
   BookOpen,
   Briefcase,
+  PenLine,
   LogOut,
   Menu,
   X,
@@ -55,6 +56,7 @@ const sidebarItems = [
   { label: "Experience", href: "/admin/experiences", icon: Briefcase },
   { label: "Projects", href: "/admin/projects", icon: FolderKanban },
   { label: "Blogs", href: "/admin/blogs", icon: BookOpen },
+  { label: "Guestbook", href: "/admin/guestbook", icon: PenLine },
 ];
 
 export default function AdminLayout({

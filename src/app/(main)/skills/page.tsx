@@ -19,9 +19,7 @@ export default async function SkillsPage() {
   return (
     <PageShell>
       <JsonLd data={breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Skills", path: "/skills" }])} />
-      <div className="skills-page">
-        <Domains domains={domains} />
-      </div>
+      <Domains domains={domains} />
     </PageShell>
   );
 }
