@@ -20,7 +20,7 @@ export const metadata: Metadata = createPageMetadata({
 
 // The general questions; the shared ones (Fake Shaan, domain hopping, Kanakku Pusthakam,
 // hardware) come from content/faq.ts so the llms files and this page say the same thing.
-const SHARED_FAQ = ["fake-shaan", "domains", "kanakku-pusthakam", "hardware"];
+const SHARED_FAQ = ["fake-shaan", "domains", "kanakku-pusthakam", "hardware", "press", "game"];
 
 const faqs = [
   {

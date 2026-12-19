@@ -6,7 +6,7 @@ import type { CSSProperties } from "react";
 import { ProofLine } from "@/components/projects/ProofLine";
 import { getRepoCounts } from "@/lib/github";
 import { projectPath, proofItems, slugify, type ProofItem } from "@/lib/projects";
-import { productImages, productStats, projectExtras, workProducts } from "@/content/site";
+import { productImages, productStats, projectDomains, projectExtras, workProducts } from "@/content/site";
 import type { Project } from "@/lib/types";
 
 type Panel = {
@@ -140,7 +140,8 @@ export async function Projects({
     <section id="projects" className="band band--projects" aria-labelledby="projects-title">
       <SectionHead level={level} id="projects" label={level === "h1" ? "Projects" : "04 / Projects"} title="Things I've built" lede="Open-source tools, hardware builds and the products I ship at work." />
       <p className="projects__note hand">
-        Software one month, drones the next. Whatever was fun, it ended up on the bench.
+        Software one month, drones the next. Whatever was fun, it ended up on the bench.{" "}
+        <span className="ml" lang="ml">ഇത് പോരേ അളിയാ?</span> (isn&apos;t this enough, bro?)
       </p>
 
       {/* ≥1024px with motion: pinned and driven sideways by scroll (MotionRuntime).
@@ -149,7 +150,9 @@ export async function Projects({
         <ol className="gallery__track">
           {panels.map((p, i) => {
             // Every panel has a case page; the print and title open it, the links go off-site.
-            const href = projectPath(slugify(p.title));
+            const slug = slugify(p.title);
+            const href = projectPath(slug);
+            const tags = projectDomains[slug] ?? [];
             const style = { "--tilt": `${TILTS[i % TILTS.length]}deg` } as CSSProperties;
             return (
               <li key={p.key} className="part">
@@ -194,6 +197,13 @@ export async function Projects({
                       </span>
                       <span>{p.kind}</span>
                     </p>
+                    {tags.length > 0 && (
+                      <ul className="part__tags" aria-label="Domains">
+                        {tags.map((t) => (
+                          <li key={t} className="dymo">{t}</li>
+                        ))}
+                      </ul>
+                    )}
                     <p className="part__text">{p.text}</p>
                     {p.stack && <p className="part__stack">{p.stack}</p>}
                     <ProofLine items={p.proof} className="part__proof" />
