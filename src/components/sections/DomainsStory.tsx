@@ -1,20 +1,18 @@
-import Link from "next/link";
-import { domainWork } from "@/content/site";
-import { projectPath } from "@/lib/projects";
+import { domainMemes } from "@/content/site";
 import type { Domain } from "@/lib/types";
 import { Ml, SectionHead } from "./SectionHead";
 
 /**
  * The parts cabinet: one labelled drawer per domain. Shaan hops between them on
- * purpose, so the drawers are all equal: no "main stack" drawer. Each drawer lists what
- * got shipped in that domain (domainWork in site.ts, linked to the project pages) and
- * carries a Malayalam sticker. Server-rendered, no scroll pinning.
+ * purpose, so the drawers are all equal: no "main stack" drawer. Each drawer carries a
+ * Malayalam sticker (domainMemes in site.ts). Projects live in Projects, tagged by domain.
+ * Server-rendered, no scroll pinning.
  */
 export function DomainCabinet({ domains, heading: H = "h3" }: { domains: Domain[]; heading?: "h2" | "h3" }) {
   return (
     <ol className="cabinet">
       {domains.map((d, i) => {
-        const work = domainWork[d.title.toLowerCase()];
+        const meme = domainMemes[d.title.toLowerCase()];
         return (
         <li key={d.id} className="drawer" data-reveal>
           <div className="drawer__front">
@@ -22,11 +20,7 @@ export function DomainCabinet({ domains, heading: H = "h3" }: { domains: Domain[
               {String(i + 1).padStart(2, "0")}
             </span>
             <H className="drawer__label">{d.title}</H>
-            {work ? (
-              <span className="drawer__count dymo">{work.done.length} shipped</span>
-            ) : (
-              <span className="drawer__pull" aria-hidden="true" />
-            )}
+            <span className="drawer__pull" aria-hidden="true" />
           </div>
           <div className="drawer__body">
             {d.description && <p className="drawer__text">{d.description}</p>}
@@ -37,31 +31,14 @@ export function DomainCabinet({ domains, heading: H = "h3" }: { domains: Domain[
                 ))}
               </ul>
             )}
-            {work && (
-              <>
-                <p className="drawer__done-head">Shipped here</p>
-                <ul className="drawer__done">
-                  {work.done.map((w) => (
-                    <li key={w.title}>
-                      {w.slug ? (
-                        <Link href={projectPath(w.slug)} className="drawer__done-link">
-                          {w.title}
-                        </Link>
-                      ) : (
-                        <span className="drawer__done-title">{w.title}</span>
-                      )}
-                      <span className="drawer__done-note">{w.note}</span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="drawer__meme hand">
-                  {work.meme.line}{" "}
-                  <span className="ml" lang="ml">
-                    {work.meme.ml}
-                  </span>{" "}
-                  <span className="drawer__gloss">({work.meme.gloss})</span>
-                </p>
-              </>
+            {meme && (
+              <p className="drawer__meme hand">
+                {meme.line}{" "}
+                <span className="ml" lang="ml">
+                  {meme.ml}
+                </span>{" "}
+                <span className="drawer__gloss">({meme.gloss})</span>
+              </p>
             )}
           </div>
         </li>
@@ -83,8 +60,9 @@ export function DomainsStory({ domains }: { domains: Domain[] }) {
           lede="Whatever is fun to learn right now: from the API that charges a card to the drone that sprays a field."
           sticker={<Ml text="പഠിക്കാൻ രസമാണ്" gloss="learning is fun" />}
         />
-        <p className="cabinet__note hand" aria-hidden="true">
-          drawers currently open: all of them
+        <p className="cabinet__note hand">
+          I hop domains about as often as I hop Linux distros.{" "}
+          <span className="cabinet__aside">current distro: ask me next week. drawers open: all of them.</span>
         </p>
         <DomainCabinet domains={domains} />
       </div>
