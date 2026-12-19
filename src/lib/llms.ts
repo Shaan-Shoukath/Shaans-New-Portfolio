@@ -1,4 +1,4 @@
-import { profile, socialLinks, workProducts } from "@/content/site";
+import { profile, projectDomains, socialLinks, workProducts } from "@/content/site";
 import { excerpt } from "@/lib/blog";
 import { getPortfolioContent, getPublishedBlogs, isCurrent } from "@/lib/content";
 import { getGitHubStats } from "@/lib/github";
@@ -79,6 +79,7 @@ export async function buildLlmsTxt(full: boolean) {
   for (const p of entries) {
     const role = p.role ? ` (Shaan's role: ${p.role})` : "";
     lines.push(`- [${p.title}](${u}${projectPath(p.slug)})${role}: ${p.summary}`);
+    if (projectDomains[p.slug]) lines.push(`  Domains: ${projectDomains[p.slug].join(", ")}`);
     if (p.links.length) lines.push(`  Links: ${p.links.map((l) => `[${l.label}](${l.url})`).join(", ")}`);
     if (full && p.stack.length) lines.push(`  Stack: ${p.stack.join(", ")}`);
   }

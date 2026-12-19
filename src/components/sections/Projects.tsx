@@ -140,7 +140,8 @@ export async function Projects({
     <section id="projects" className="band band--projects" aria-labelledby="projects-title">
       <SectionHead level={level} id="projects" label={level === "h1" ? "Projects" : "04 / Projects"} title="Things I've built" lede="Open-source tools, hardware builds and the products I ship at work." />
       <p className="projects__note hand">
-        Software one month, drones the next. Whatever was fun, it ended up on the bench.
+        Software one month, drones the next. Whatever was fun, it ended up on the bench.{" "}
+        <span className="ml" lang="ml">ഇത് പോരേ അളിയാ?</span> (isn&apos;t this enough, bro?)
       </p>
 
       {/* ≥1024px with motion: pinned and driven sideways by scroll (MotionRuntime).

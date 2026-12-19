@@ -18,7 +18,7 @@ export function Press({ level = "h2", full = false }: { level?: "h1" | "h2"; ful
         label={level === "h1" ? "Press" : "On the record"}
         title="In the press"
         lede="TinkerHub filmed me twice and wrote me up once. At TinkerSpace I'm “Fake Shaan”: OG Shan runs the place, I run the parts."
-        sticker={<Ml text="കിടു" gloss="superb" />}
+        sticker={<Ml text="ഒരു രക്ഷയുമില്ല" gloss="next level, apparently" />}
       />
 
       <div className="press">

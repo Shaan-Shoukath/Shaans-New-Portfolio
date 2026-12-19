@@ -58,6 +58,18 @@ export const faq: FaqItem[] = [
       "Yes. Shaan Shoukath built Arkairo, two autonomous drones on ROS 2 and ArduPilot: one surveys a field and finds diseased patches with OpenCV, the other flies to each geotag and sprays it. He also built the frame and code of a six-axis robot arm, recently built an underwater ROV for a team, and works with ESP32, Raspberry Pi and Arduino boards.",
   },
   {
+    id: "press",
+    question: "Has Shaan Shoukath been featured in the press?",
+    answer:
+      "Yes. TinkerHub filmed Shaan Shoukath for its Meet the Maker series (25 November 2026) and an extended cut with Fake Shaan (10 December 2026), both on YouTube. TinkerHub also named him Maker of the Month for October 2026, in a Medium profile by Femina Roby (27 November 2026) about the open-source tools he builds for makerspaces.",
+  },
+  {
+    id: "game",
+    question: "What is the drone game on shaans.works?",
+    answer:
+      "Shaan Shoukath's site has a small drone game set over a low-poly Kochi. Explore Kochi is an open world with eight places to find, such as the Chinese fishing nets at Fort Kochi and the Vypin lighthouse; Endless run is a ring course with a public leaderboard; Parcel mission delivers four parcels through rings. Devices without 3D get a 2D arcade version.",
+  },
+  {
     id: "contact",
     question: "How do I contact Shaan Shoukath?",
     answer: `Email Shaan Shoukath at ${EMAIL}, or message him on LinkedIn. His code is on GitHub at github.com/${github.user}, he is @shaan.shoukath on Instagram, and his photography is at @gallery.shaan.`,
