@@ -65,10 +65,10 @@
 /* Marker note: the domain-hopper line, in his handwriting. */
 .hero__note {
   max-width: 34ch;
-  margin: 0;
+  margin: 0.35rem 0 0;
   color: var(--mat-ink-2);
-  font-size: clamp(1.2rem, 1.7vw, 1.45rem);
-  line-height: 1.3;
+  font-size: clamp(1.08rem, 1.5vw, 1.3rem);
+  line-height: 1.4;
   rotate: -1deg;
   text-wrap: pretty;
 }
@@ -110,13 +110,13 @@
 .handheld__screen {
   position: relative;
   overflow: hidden;
-  border: 6px solid #2a2c29;
+  border: 6px solid #161b27;
   border-radius: 0.6rem;
-  background: #0e2a22;
+  background: #101827;
 }
 .handheld__attract { display: block; width: 100%; height: auto; }
 .handheld__title {
-  fill: #f3efe4;
+  fill: var(--paper);
   font-family: var(--f-display);
   font-weight: 900;
   font-size: 24px;
@@ -140,15 +140,15 @@
   height: 3.2rem;
   flex: none;
   background:
-    linear-gradient(#2e312d, #2e312d) center / 34% 100% no-repeat,
-    linear-gradient(#2e312d, #2e312d) center / 100% 34% no-repeat;
+    linear-gradient(#31425f, #31425f) center / 34% 100% no-repeat,
+    linear-gradient(#31425f, #31425f) center / 100% 34% no-repeat;
   filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.6));
 }
 .handheld__grille {
   width: 3.2rem;
   height: 2.4rem;
   flex: none;
-  background: radial-gradient(circle, #343733 1.6px, transparent 2.2px) 0 0 / 8px 8px;
+  background: radial-gradient(circle, #31425f 1.6px, transparent 2.2px) 0 0 / 8px 8px;
   rotate: -18deg;
 }
 .handheld__play {
@@ -200,7 +200,7 @@
   color: var(--dymo-ink);
   overscroll-behavior: contain;
 }
-.game-dialog::backdrop { background: rgba(5, 8, 6, 0.74); }
+.game-dialog::backdrop { background: rgba(8, 9, 12, 0.76); }
 .game-dialog__device {
   display: flex;
   flex-direction: column;
@@ -230,9 +230,9 @@
   aspect-ratio: 16 / 9;
   max-height: calc(100svh - 9rem);
   overflow: hidden;
-  border: 6px solid #2a2c29;
+  border: 6px solid #161b27;
   border-radius: 0.6rem;
-  background: #0e2a22;
+  background: #101827;
 }
 .game-dialog__loading {
   position: absolute;
@@ -240,7 +240,7 @@
   display: grid;
   place-items: center;
   margin: 0;
-  color: #f3efe4;
+  color: var(--paper);
   font-family: var(--f-mono);
   font-size: 0.85rem;
 }
@@ -281,12 +281,12 @@
   padding: 1rem;
   overflow: auto;
   text-align: center;
-  background: rgba(12, 34, 28, 0.86);
-  color: #f3efe4;
+  background: rgba(14, 20, 34, 0.88);
+  color: var(--paper);
 }
 .drone-run__eyebrow { margin: 0; font-size: 1.15rem; }
-.drone-run__eyebrow .ml { color: #f3efe4; }
-.drone-run__gloss { font-family: var(--f-mono); font-size: 0.72rem; font-stretch: 85%; color: #c9d2c4; }
+.drone-run__eyebrow .ml { color: var(--paper); }
+.drone-run__gloss { font-family: var(--f-mono); font-size: 0.72rem; font-stretch: 85%; color: #c3c9d6; }
 .drone-run__title {
   margin: 0;
   font-family: var(--f-display);
@@ -295,17 +295,17 @@
   line-height: 0.9;
   text-transform: uppercase;
 }
-.drone-run__how { max-width: 40ch; margin: 0; font-size: 0.95rem; line-height: 1.5; color: #d9ded2; }
+.drone-run__how { max-width: 40ch; margin: 0; font-size: 0.95rem; line-height: 1.5; color: #d9dce4; }
 .drone-run__how kbd {
   padding: 0.05rem 0.35rem;
   border-radius: 3px;
-  background: #f3efe4;
+  background: var(--paper);
   color: #141514;
   font-family: var(--f-mono);
   font-size: 0.75rem;
   font-weight: 700;
 }
-.drone-run__best, .drone-run__cause { margin: 0; font-size: 0.95rem; color: #d9ded2; }
+.drone-run__best, .drone-run__cause { margin: 0; font-size: 0.95rem; color: #d9dce4; }
 .drone-run__stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin: 0.2rem 0; }
 .drone-run__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin-top: 0.3rem; }
 .drone-run__live {
@@ -329,4 +329,41 @@ html.game-open.has-cursor .drone-run__canvas, html.game-open.has-cursor .game-di
 
 @media (prefers-reduced-motion: reduce) {
   .handheld__play, .handheld__play:hover, .handheld__play:active { transition: none; transform: none; }
+}
+
+/* ─── The live screen: a 3D flyby over the static frame, once the page is idle ─── */
+.handheld__live {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  pointer-events: none;
+}
+.handheld__live[data-live] { opacity: 1; }
+.handheld__live-tag {
+  position: absolute;
+  left: 0.5rem;
+  top: 0.5rem;
+  z-index: 1;
+  padding: 0.2rem 0.45rem;
+  background: var(--dymo);
+  color: var(--dymo-ink);
+  font: 600 0.6rem / 1 var(--f-mono);
+  font-stretch: 85%;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.handheld__live-tag::before {
+  content: "";
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-right: 0.35rem;
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: 0.02rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .handheld__live { display: none; }
 }

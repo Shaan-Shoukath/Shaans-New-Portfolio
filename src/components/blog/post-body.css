@@ -5,8 +5,8 @@
  * for the admin, which doesn't load the bench stylesheets.
  */
 .post-preview {
-  --paper: #f3efe4; --paper-2: #e7e1d1; --ink: #1b1d1a; --ink-2: #474a43; --ink-3: #64675f;
-  --rule: rgba(27, 29, 26, 0.14); --accent: #ff6a2b; --accent-2: #e2541a; --dymo: #141514; --dymo-ink: #f4f4ef;
+  --paper: #e8e1d2; --paper-2: #d9cfba; --ink: #1c1b19; --ink-2: #474540; --ink-3: #57544d;
+  --rule: rgba(28, 27, 25, 0.14); --accent: #f2783a; --accent-2: #c44c17; --dymo: #2a3b5c; --dymo-ink: #f2f3f5;
   --f-display: var(--font-display), "Arial Narrow", sans-serif;
   --f-mono: var(--font-mono-ui), ui-monospace, monospace;
   padding: 1.5rem; border-radius: 4px; background: var(--paper); color: var(--ink);

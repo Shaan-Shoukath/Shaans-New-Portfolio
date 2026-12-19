@@ -3,7 +3,9 @@ import { excerpt } from "@/lib/blog";
 import { getPortfolioContent, getPublishedBlogs, isCurrent } from "@/lib/content";
 import { getGitHubStats } from "@/lib/github";
 import { getProjectEntries, projectPath, slugify } from "@/lib/projects";
-import { SITE_UPDATED, siteConfig } from "@/lib/seo";
+import { faq } from "@/content/faq";
+import { pressArticles, pressVideos } from "@/content/press";
+import { NICKNAME_NOTE, SITE_UPDATED, siteConfig, videoUploadDate } from "@/lib/seo";
 import type { Experience } from "@/lib/types";
 
 function role(e: Experience) {
@@ -11,6 +13,12 @@ function role(e: Experience) {
   const where = e.location ? `, ${e.location}` : "";
   return `${e.title}, ${e.company}${where} (${e.start_date} – ${end})`;
 }
+
+/** Why he hops domains, as one factual paragraph an answer engine can quote. */
+const THESIS =
+  "Shaan changes domains on purpose. He came from a biology background rather than computer science, taught himself web development from YouTube, moved into hardware at TinkerSpace Kochi (a six-axis robot arm, then a two-drone precision-agriculture setup and an underwater ROV), then into open-source makerspace software (Kanakku Pusthakam, SpaceWorks), and now works on backends and system architecture at Lascade and LNO Technologies. He does not claim to be the best at any one of these; each domain taught him something the next build used. Much of what he builds is made with and for the people around him, at home and at the makerspace.";
+
+const date = (iso: string) => iso.slice(0, 10);
 
 /**
  * llms.txt (https://llmstxt.org): H1 name, blockquote summary, prose, then H2
@@ -24,10 +32,13 @@ export async function buildLlmsTxt(full: boolean) {
   lines.push(`# ${siteConfig.name}`, "");
   lines.push(`> ${siteConfig.description}`, "");
   lines.push(profile.intro, "");
-  lines.push(`Last updated: ${SITE_UPDATED}. Canonical site: ${u}. "Shaan Shoukath" is one person: an engineer from ${profile.location}.`, "");
+  lines.push(THESIS, "");
+  lines.push(`Last updated: ${SITE_UPDATED}. Canonical site: ${u}. "Shaan Shoukath" is one person: an engineer from ${profile.location}. ${NICKNAME_NOTE} "Fake Shaan" and "Shaan Shoukath" are the same person; "OG Shan" is someone else.`, "");
 
   lines.push("## Key facts", "");
   lines.push(`- Name: ${siteConfig.name}`);
+  lines.push('- Also known as: "Fake Shaan" (nickname at TinkerSpace Kochi)');
+  lines.push("- Education: Cochin University of Science and Technology (CUSAT)");
   lines.push(`- Based in: ${profile.location}`);
   for (const r of profile.currentRoles) {
     const e = c.work.find((w) => w.company === r.company);
@@ -71,6 +82,9 @@ export async function buildLlmsTxt(full: boolean) {
     if (p.links.length) lines.push(`  Links: ${p.links.map((l) => `[${l.label}](${l.url})`).join(", ")}`);
     if (full && p.stack.length) lines.push(`  Stack: ${p.stack.join(", ")}`);
   }
+  lines.push("", "## Press and features", "");
+  for (const v of pressVideos) lines.push(`- [${v.title}](${v.url}): ${v.publisher} on ${v.outlet}, ${date(videoUploadDate(v))}, ${v.duration}. ${v.blurb}`);
+  for (const a of pressArticles) lines.push(`- [${a.title}](${a.url}): by ${a.author}, ${a.publisher} on ${a.outlet}, ${a.date}. ${a.blurb}`);
   if (gh?.top.length) {
     lines.push("", "## Most active open-source repos", "");
     for (const r of gh.top) {
@@ -87,10 +101,15 @@ export async function buildLlmsTxt(full: boolean) {
   lines.push("", "## Skills", "");
   for (const d of c.domains) lines.push(`- ${d.title}: ${d.tools.join(", ")}${full && d.description ? `. ${d.description}` : ""}`);
 
-  lines.push("", "## Optional", "");
+  lines.push("", "## FAQ", "");
+  for (const f of faq) lines.push(`### ${f.question}`, "", f.answer, "");
+
+  lines.push("## Optional", "");
   lines.push(`- [GitHub](${socialLinks.github}): source code`);
   lines.push(`- [LinkedIn](${socialLinks.linkedin}): professional profile`);
   lines.push(`- [Medium](${socialLinks.medium}): articles`);
+  lines.push(`- [Instagram](${socialLinks.instagram}): personal account`);
+  lines.push(`- [Instagram, photography](${socialLinks.photos}): his photos (@gallery.shaan)`);
   lines.push(`- [Resume](${socialLinks.resume}): PDF`);
   lines.push(`- [Blog](${u}/blog): articles and notes (RSS: ${u}/feed.xml)`);
   if (full) lines.push(`- [Short llms.txt](${u}/llms.txt)`);

@@ -200,49 +200,116 @@ html.game-open .cursor, html.palette-open .cursor { display: none; }
   background-position: 0 100%, 0 100%;
   background-repeat: no-repeat;
   box-shadow: 0 8px 18px -14px rgba(0, 0, 0, 0.6);
-  opacity: 0;
+  opacity: 0.94;
   transition: opacity 0.4s ease;
 }
 .site-header.is-solid::before { opacity: 1; }
 .site-header.is-hidden { transform: translateY(-100%); }
 
+/* Brand: the DP (the site's logo, same as the favicon) as a die-cut sticker, then the name
+   in the body grotesk. The stencil stays for the big headings: at header size it broke up. */
 .site-header__mark {
   justify-self: start;
   display: inline-flex;
   align-items: center;
+  gap: 0.65rem;
   min-height: 44px;
-  font-family: var(--f-display);
-  font-weight: 800;
-  font-size: 1.4rem;
-  letter-spacing: 0.02em;
-  line-height: 1;
-  text-transform: uppercase;
   color: var(--mat-ink);
   text-decoration: none;
   white-space: nowrap;
 }
-.site-header__mark:hover { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 3px; }
-.site-header__mark-short { display: none; }
-
-.site-header__nav ul { display: flex; gap: var(--s-1); list-style: none; margin: 0; padding: 0; }
-.site-header__nav .site-header__more { display: none; }
-.site-header__nav a {
-  display: block;
-  padding: 0.45rem 0.7rem;
-  border-radius: 2px;
+.site-header__dp {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--whiteboard);
+  box-shadow: 0 0 0 2.5px var(--whiteboard), 0 3px 8px -2px rgba(0, 0, 0, 0.45);
+  transition: transform 0.3s var(--ease-out);
+}
+.site-header__mark:hover .site-header__dp { transform: rotate(-8deg); }
+.site-header__id { display: grid; gap: 0.28rem; }
+.site-header__name {
+  font-family: var(--f-body);
+  font-weight: 800;
+  font-stretch: 92%;
+  font-size: 1.08rem;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+.site-header__surname { font-weight: 500; color: var(--mat-ink-2); }
+.site-header__mark:hover .site-header__name { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+/* Kochi clock under the name: the one live detail on the rail. */
+.site-header__where {
   font-family: var(--f-mono);
-  font-size: 0.72rem;
+  font-size: 0.62rem;
   font-weight: 600;
   font-stretch: 85%;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--mat-ink-2);
+  line-height: 1;
+}
+.site-header__where time { color: var(--mat-ink); font-variant-numeric: tabular-nums; }
+
+/* The links sit in a recessed tray cut into the rail; an orange marker slides under the
+   section on screen (position set from SiteHeader). Numbers match the section labels. */
+.site-header__nav ul { display: flex; gap: var(--s-1); list-style: none; margin: 0; padding: 0; }
+.site-header__links {
+  position: relative;
+  padding: 0.25rem !important;
+  border-radius: 8px;
+  background: var(--mat);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.32), inset 0 0 0 1px var(--mat-line-strong), 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+.site-header__links::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0.22rem;
+  /* A 1px bar scaled to the link's width: transform only, no layout per frame. */
+  width: 1px;
+  height: 3px;
+  background: var(--accent);
+  transform-origin: 0 50%;
+  translate: var(--ink-x, 0) 0;
+  scale: var(--ink-w, 0) 1;
+  opacity: 0;
+  transition: translate 0.45s var(--ease-out), scale 0.45s var(--ease-out), opacity 0.2s ease;
+  pointer-events: none;
+}
+.site-header__links[data-ink="on"]::after { opacity: 1; }
+.site-header__nav .site-header__more { display: none; }
+.site-header__nav a {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35em;
+  padding: 0.5rem 0.7rem 0.55rem;
+  border-radius: 5px;
+  font-family: var(--f-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  font-stretch: 85%;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mat-ink-2);
   text-decoration: none;
   transition: color 0.2s ease, background-color 0.2s ease;
 }
-.site-header__nav a:hover { color: var(--mat-ink); background: var(--mat-line); }
-/* The section on screen gets a label-maker strip. */
-.site-header__nav a[aria-current="true"] { background: var(--dymo); color: var(--dymo-ink); rotate: -1.5deg; }
+.site-header__num { font-size: 0.82em; font-weight: 500; color: var(--mat-ink-2); opacity: 0.75; }
+.site-header__nav a:hover { color: var(--mat-ink); background: var(--mat-line-strong); }
+.site-header__nav a[aria-current="true"] { color: var(--mat-ink); background: var(--mat-line); }
+.site-header__nav a[aria-current="true"] .site-header__num { color: var(--accent); opacity: 1; }
+:root[data-theme="light"] .site-header__nav a[aria-current="true"] .site-header__num { color: var(--mat-ink); }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .site-header__nav a[aria-current="true"] .site-header__num { color: var(--mat-ink); } }
+@media (min-width: 901px) and (max-width: 1100px) { .site-header__num { display: none; } .site-header__nav a { padding-inline: 0.55rem; } }
+@media (min-width: 901px) and (max-width: 1040px) {
+  .site-header { gap: var(--s-2); }
+  .site-header__end { gap: var(--s-2); }
+  .site-header__nav ul { gap: 0; }
+  .site-header__nav a { padding-inline: 0.42rem; font-size: 0.7rem; letter-spacing: 0.04em; }
+  .site-header__cta.btn { padding-inline: var(--s-3); }
+}
 
 .site-header__end { justify-self: end; display: flex; align-items: center; gap: var(--s-3); }
 .site-header__search {
@@ -579,6 +646,37 @@ html.game-open .cursor, html.palette-open .cursor { display: none; }
 .drawer__text { color: var(--ink-2); line-height: 1.6; text-wrap: pretty; }
 .drawer__tools { display: flex; flex-wrap: wrap; list-style: none; margin: 0; padding: 0; font-family: var(--f-mono); font-size: var(--t-meta); color: var(--ink-3); line-height: 1.8; }
 .drawer__tools li + li::before { content: "·"; margin: 0 0.55em; }
+/* What got shipped in this domain: a short parts list, each linked to its project page. */
+.drawer__count { justify-self: end; grid-column: 2; font-size: 0.66rem; }
+.drawer__front:has(.drawer__count) { grid-template-columns: auto minmax(0, 1fr) auto; }
+.drawer__front:has(.drawer__count) .drawer__count { grid-column: 3; }
+.drawer__done-head {
+  margin: var(--s-2) 0 0;
+  padding-top: var(--s-3);
+  border-top: 1px dashed var(--rule);
+  font-family: var(--f-mono);
+  font-size: var(--t-meta);
+  font-weight: 600;
+  font-stretch: 85%;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.drawer__done { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.45rem; }
+.drawer__done li { display: grid; gap: 0.05rem; }
+.drawer__done-link, .drawer__done-title { font-weight: 700; color: var(--ink); line-height: 1.3; }
+.drawer__done-link {
+  justify-self: start;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.drawer__done-link:hover { text-decoration-thickness: 3px; }
+.drawer__done-note { font-size: 0.88rem; color: var(--ink-2); line-height: 1.4; }
+.drawer__meme { margin: var(--s-1) 0 0; font-size: 1.08rem; color: var(--ink-2); rotate: -1deg; justify-self: start; }
+.drawer__meme .ml { color: var(--ink); font-family: var(--f-ml); font-weight: 700; }
+.drawer__gloss { font-size: 0.85em; }
 
 /* ─── Ledger: label column on the mat beside a sheet of paper ─── */
 .ledger {
@@ -631,7 +729,8 @@ html.game-open .cursor, html.palette-open .cursor { display: none; }
 .sheet { padding: clamp(1.5rem, 3.5vw, 2.75rem) clamp(1.25rem, 3.5vw, 2.75rem); min-width: 0; }
 .sheet--notebook {
   padding-left: clamp(3rem, 6vw, 4.5rem);
-  background-image: radial-gradient(circle, var(--mat) 0 0.42rem, transparent calc(0.42rem + 1px));
+  /* Hole: the sunken mat seen through the paper, with a 1px shadow ring for its cut edge. */
+  background-image: radial-gradient(circle, var(--mat-2) 0 calc(0.42rem - 1px), rgba(0, 0, 0, 0.28) calc(0.42rem - 1px) 0.42rem, transparent calc(0.42rem + 1px));
   background-size: 1.6rem 4.5rem;
   background-position: 0.35rem 1.25rem;
   background-repeat: repeat-y;
@@ -1200,7 +1299,13 @@ html.game-open .cursor, html.palette-open .cursor { display: none; }
     line-height: 1;
     color: var(--mat-ink);
   }
-  .site-header__nav a[aria-current="true"] { rotate: -1deg; }
+  .site-header__links { padding: 0 !important; background: none; box-shadow: none; }
+  .site-header__links::after { display: none; }
+  .site-header__nav a { gap: 0.4em; }
+  .site-header__num { display: inline !important; font-family: var(--f-mono); font-size: 0.85rem; font-weight: 600; letter-spacing: 0.06em; opacity: 1; translate: 0 -1.3em; }
+  .site-header__nav a[aria-current="true"] { background: none; color: var(--mat-ink); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 4px; text-underline-offset: 6px; }
+  .site-header__nav li { opacity: 0; translate: 0 0.8rem; transition: opacity 0.4s ease, translate 0.5s var(--ease-out); }
+  .site-header__nav.is-open li { opacity: 1; translate: 0 0; transition-delay: calc(0.18s + var(--i, 6) * 0.05s); }
   .site-header__nav .site-header__more { display: flex; flex-flow: row wrap; gap: var(--s-3); margin-top: var(--s-5); }
   .site-header__nav .site-header__more a {
     display: inline-flex;
@@ -1256,8 +1361,7 @@ html.game-open .cursor, html.palette-open .cursor { display: none; }
   .meme .mini-shaan { --ms-w: 112px !important; }
 }
 @media (max-width: 380px) {
-  .site-header__mark-full { display: none; }
-  .site-header__mark-short { display: inline; }
+  .site-header__surname { display: none; }
 }
 
 /* Touch: no grey tap flash, a clear pressed state, 44px minimum targets. */
@@ -1285,6 +1389,6 @@ html.game-open .cursor, html.palette-open .cursor { display: none; }
   .mini-shaan { animation: none !important; }
   .lrow details::details-content { transition: none; }
   .palette[open] .palette__box { animation: none; }
-  .drawer, .chip.dymo, .theme-switch__knob, .site-header, .site-header__nav { transition: none; }
+  .drawer, .chip.dymo, .theme-switch__knob, .site-header, .site-header__nav, .site-header__nav li, .site-header__links::after { transition: none; }
   .drawer:hover, .drawer:focus-within, .chip.dymo:hover { translate: none; }
 }

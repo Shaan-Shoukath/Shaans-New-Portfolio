@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Atkinson_Hyperlegible_Next, Baloo_Chettan_2, Big_Shoulders_Stencil, Chilanka, Gochi_Hand, Martian_Mono } from "next/font/google";
+import { Baloo_Chettan_2, Big_Shoulders_Stencil, Bricolage_Grotesque, Chilanka, Gochi_Hand, Martian_Mono } from "next/font/google";
 import { INTRO_SKIP_SCRIPT } from "@/components/layout/IntroLoader";
 import { Toaster } from "@/components/ui/sonner";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -7,9 +7,9 @@ import { personJsonLd, siteConfig, websiteJsonLd } from "@/lib/seo";
 import "./globals.css";
 
 // The bench type system: each face is there to look like something on a real workbench.
-// Body: Atkinson Hyperlegible Next (Braille Institute), distinct letterforms that stay readable.
-// next/font has no fallback metrics for these two newer families, so skip the auto-generated fallback.
-const atkinson = Atkinson_Hyperlegible_Next({ variable: "--font-sans", subsets: ["latin"], display: "swap", adjustFontFallback: false });
+// Body: Bricolage Grotesque, a grotesk with ink-trap quirks and opsz + wdth axes: warm and a
+// little hand-made at text size, tight at heading size, so it sits beside the crate stencil.
+const bricolage = Bricolage_Grotesque({ variable: "--font-sans", subsets: ["latin"], axes: ["opsz", "wdth"], display: "swap" });
 
 // Display: Big Shoulders Stencil, the lettering sprayed on parts crates.
 const stencil = Big_Shoulders_Stencil({
@@ -23,7 +23,8 @@ const stencil = Big_Shoulders_Stencil({
 // Labels and data: Martian Mono, squeezed with its width axis for label-maker strips.
 const martian = Martian_Mono({ variable: "--font-mono-ui", subsets: ["latin"], axes: ["wdth"], display: "swap" });
 
-// Handwriting: Gochi Hand, marker notes, tags and the guestbook whiteboard. Never body copy.
+// Handwriting: Gochi Hand, an upright felt-tip marker, for marker notes, tags and the guestbook
+// whiteboard. One weight only: never bold it, never body copy.
 const gochi = Gochi_Hand({ variable: "--font-hand", subsets: ["latin"], weight: "400", display: "swap" });
 
 // Malayalam, Malayalam subset only: the browser fetches them only on pages that show Malayalam
@@ -85,8 +86,8 @@ export const viewport: Viewport = {
   // Lets landscape iPhones use the full width; the CSS pads with env(safe-area-inset-*).
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#1d4a3c" },
-    { media: "(prefers-color-scheme: light)", color: "#d7ddd0" },
+    { media: "(prefers-color-scheme: dark)", color: "#2b2a27" },
+    { media: "(prefers-color-scheme: light)", color: "#dcd7ca" },
   ],
   colorScheme: "dark light",
 };
@@ -96,7 +97,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html
       lang="en-IN"
       suppressHydrationWarning
-      className={`${atkinson.variable} ${stencil.variable} ${martian.variable} ${gochi.variable} ${balooChettan.variable} ${chilanka.variable} antialiased`}
+      className={`${bricolage.variable} ${stencil.variable} ${martian.variable} ${gochi.variable} ${balooChettan.variable} ${chilanka.variable} antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: INTRO_SKIP_SCRIPT }} />

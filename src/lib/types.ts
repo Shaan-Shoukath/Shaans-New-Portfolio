@@ -101,3 +101,20 @@ export interface GuestbookRow extends GuestbookEntry {
   approved_at: string | null;
   ip_hash: string | null;
 }
+
+/** A game_scores row as the admin sees it (migration 012). `parcels` holds rings for "endless". */
+export interface GameScoreRow {
+  id: string;
+  run_id: string;
+  run_ref: string;
+  mode: "endless" | "mission" | "arcade";
+  name: string;
+  score: number;
+  parcels: number;
+  duration_ms: number;
+  cause: string | null;
+  day: string;
+  ip_hash: string | null;
+  status: "live" | "hidden";
+  created_at: string;
+}

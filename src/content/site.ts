@@ -562,10 +562,76 @@ export const fallbackDomains: Domain[] = [
   }),
 ];
 
+/**
+ * What got done in each domain, for the "Shipped here" list in its drawer (DomainCabinet).
+ * Keyed by the domain title in lowercase, so a CMS domain with the same title gets it too.
+ * `slug` links the project page (/projects/<slug>); items without one are facts from
+ * content/faq.ts that have no page. Only things in this file or faq.ts: no invented work.
+ * `meme` is the drawer's Malayalam sticker (checked words only, see CLAUDE.md).
+ */
+export type DomainDone = { title: string; slug?: string; note: string };
+export const domainWork: Record<string, { done: DomainDone[]; meme: { ml: string; gloss: string; line: string } }> = {
+  "backend & platforms": {
+    done: [
+      { title: "Mixroutes", slug: "mixroutes", note: "multimodal trip planner, Lascade" },
+      { title: "eSIM platform", slug: "esim-platform", note: "Simline, SignalSide, eSIM70" },
+      { title: "Flight Dada", slug: "flight-dada", note: "fare scraper and deal backend" },
+      { title: "LNO360", slug: "lno360", note: "billing for cable TV and broadband operators" },
+      { title: "SpaceWorks", slug: "spaceworks", note: "Django + Celery makerspace backend" },
+    ],
+    meme: { ml: "ശരിയാക്കാം", gloss: "we'll sort it", line: "prod is down?" },
+  },
+  "web development": {
+    done: [
+      { title: "makerfaire.in", slug: "makerfaire-in", note: "Maker Faire Kochi, three.js chapters" },
+      { title: "SpaceWorks Workspace", slug: "spaceworks-workspace", note: "kanban, chat, docs, an AI assistant" },
+      { title: "SpaceWorks Events", slug: "spaceworks-events", note: "QR tickets, offline check-in" },
+      { title: "SpaceWorks standalone apps", slug: "spaceworks-standalone-apps", note: "inventory, machines, bookings" },
+    ],
+    meme: { ml: "പൊളി", gloss: "lit", line: "ships on Friday anyway" },
+  },
+  "app development": {
+    done: [
+      { title: "LMusic", slug: "lmusic", note: "Android + Wear OS music player" },
+      { title: "LNO Connection", slug: "lno-connection", note: "collector app on Google Play" },
+      { title: "Flight Dada", slug: "flight-dada", note: "flight deals app on Google Play" },
+      { title: "SpaceWorks", slug: "spaceworks", note: "native Android and iOS apps" },
+      { title: "FruiteForest", slug: "fruiteforest", note: "Flutter with BLoC" },
+    ],
+    meme: { ml: "അടിപൊളി", gloss: "awesome", line: "works on my phone" },
+  },
+  "uav & robotics": {
+    done: [
+      { title: "Arkairo", slug: "arkairo", note: "survey drone + spray drone, ROS 2 and ArduPilot" },
+      { title: "Six-axis robot arm", note: "frame and code" },
+      { title: "Underwater ROV", note: "built for a team" },
+    ],
+    meme: { ml: "പണി കിട്ടി", gloss: "got wrecked", line: "every first flight:" },
+  },
+  "ai & ml": {
+    done: [
+      { title: "Arkairo", slug: "arkairo", note: "OpenCV finds diseased patches from the air" },
+      { title: "Tinkerbluds", slug: "tinkerbluds", note: "Earth Engine behind FastAPI" },
+      { title: "SpaceWorks Workspace", slug: "spaceworks-workspace", note: "AI assistant with the user's permissions" },
+    ],
+    meme: { ml: "ഇതൊക്കെ എന്ത്", gloss: "what's all this, then?", line: "the model, after one epoch:" },
+  },
+  "iot & embedded": {
+    done: [
+      { title: "Arkairo", slug: "arkairo", note: "Raspberry Pi onboard, MAVLink radios" },
+      { title: "TinkerSpace hardware", note: "ESP32, Raspberry Pi and Arduino builds" },
+    ],
+    meme: { ml: "കിടു", gloss: "superb", line: "LED blinked first try:" },
+  },
+};
+
 export const socialLinks = {
   github: "https://github.com/Shaan-Shoukath",
   linkedin: "https://www.linkedin.com/in/shaan-shoukath-04a9b12b2/",
   medium: "https://medium.com/@shaanshoukath",
+  instagram: "https://www.instagram.com/shaan.shoukath/",
+  /** Photography account. */
+  photos: "https://www.instagram.com/gallery.shaan/",
   resume:
     "https://github.com/Shaan-Shoukath/My-CV/blob/main/Resume-Shaan%20A.pdf",
 };

@@ -5,6 +5,7 @@ import { Contact } from "@/components/sections/Contact";
 import { Guestbook } from "@/components/sections/Guestbook";
 import { DomainsStory } from "@/components/sections/DomainsStory";
 import { Hero } from "@/components/sections/Hero";
+import { Press } from "@/components/sections/Press";
 import { Projects } from "@/components/sections/Projects";
 import { Repos } from "@/components/sections/Repos";
 import { Statement } from "@/components/sections/Statement";
@@ -36,7 +37,8 @@ export default async function HomePage() {
 
   return (
     <main id="main">
-      <JsonLd data={homeJsonLd(content)} />
+      {/* The FAQ is shown on /about, so its FAQPage lives there, not here. */}
+      <JsonLd data={homeJsonLd(content, [])} />
       <Hero />
       <Statement text={profile.intro} now={now} />
       <DomainsStory domains={content.domains} />
@@ -44,6 +46,7 @@ export default async function HomePage() {
       <CommunityLog items={content.community} />
       <Projects projects={content.projects} />
       <Repos projects={content.projects} github={github} />
+      <Press />
       {/* Hidden until the first post is published: no "coming soon" on the home page. */}
       {posts.length > 0 && <Writing posts={posts} limit={3} />}
       <Guestbook />

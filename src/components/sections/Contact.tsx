@@ -12,6 +12,8 @@ const socials = [
   { label: "GitHub", href: socialLinks.github },
   { label: "LinkedIn", href: socialLinks.linkedin },
   { label: "Medium", href: socialLinks.medium },
+  { label: "Instagram", href: socialLinks.instagram },
+  { label: "Photos (@gallery.shaan)", href: socialLinks.photos },
   { label: "Resume", href: socialLinks.resume },
 ];
 

@@ -1,34 +1,35 @@
 /* ════════════════════════════════════════════════════════════════
    shaans.works — "the bench". The page is Shaan's workbench seen from
-   above: a green cutting mat, parts on paper taped down, stats on
+   above: a warm graphite cutting mat, parts on paper taped down, stats on
    label-maker strips, notes in marker. One accent: safety orange.
-   Fonts: Big Shoulders Stencil (display), Atkinson Hyperlegible Next
-   (body), Martian Mono (labels/data), Gochi Hand (handwriting).
+   Fonts: Big Shoulders Stencil (display), Bricolage Grotesque (body), Martian
+   Mono (labels/data), Gochi Hand (handwriting).
    Every file in this folder builds only on these tokens and primitives.
    ════════════════════════════════════════════════════════════════ */
 
 :root {
-  /* Surfaces */
-  --mat: #1d4a3c;            /* cutting mat */
-  --mat-2: #163b30;          /* mat in shadow / sunken */
-  --mat-line: rgba(226, 238, 214, 0.1);
-  --mat-line-strong: rgba(226, 238, 214, 0.22);
-  --mat-ink: #eef2e6;        /* text on mat, 9.6:1 */
-  --mat-ink-2: #c4d0bf;      /* secondary on mat, 6.6:1 */
-  --paper: #f3efe4;
-  --paper-2: #e7e1d1;
-  --whiteboard: #fbfbf7;
-  --ink: #1b1d1a;            /* text on paper, 15:1 */
-  --ink-2: #474a43;          /* 8.4:1 on paper */
-  --ink-3: #64675f;          /* meta on paper, 5.4:1 */
-  --rule: rgba(27, 29, 26, 0.14);
-  --tape: rgba(232, 214, 163, 0.88);
-  --dymo: #141514;           /* label-maker tape */
-  --dymo-ink: #f4f4ef;
-  --accent: #ff6a2b;         /* safety orange: buttons, focus, highlights; large text only on mat */
-  --accent-2: #e2541a;       /* orange as text on paper, 3.5:1, bold/large only */
-  --accent-ink: #1b1d1a;
-  --shadow-paper: 0 1px 0 rgba(0, 0, 0, 0.08), 0 10px 24px -10px rgba(0, 0, 0, 0.45);
+  /* Surfaces: "Graphite & Coir" (2026-12-19). A warm graphite cutting mat; the tape,
+     paper and the one orange carry the colour. Navy label-maker tape is the only second note. */
+  --mat: #2b2a27;            /* cutting mat: warm graphite */
+  --mat-2: #22211f;          /* mat in shadow / sunken (header rail) */
+  --mat-line: rgba(240, 234, 220, 0.07);
+  --mat-line-strong: rgba(240, 234, 220, 0.14);
+  --mat-ink: #dad6cc;        /* text on mat, 9.9:1 */
+  --mat-ink-2: #a8a49a;      /* secondary on mat, 5.8:1 (6.5 on mat-2) */
+  --paper: #e8e1d2;          /* paper in lamplight: a step down so it doesn't glare on graphite */
+  --paper-2: #d9cfba;
+  --whiteboard: #fafaf6;
+  --ink: #1c1b19;            /* text on paper, 13:1 */
+  --ink-2: #474540;          /* 6.2:1 on paper-2 */
+  --ink-3: #57544d;          /* meta, 4.9:1 on paper-2 */
+  --rule: rgba(28, 27, 25, 0.14);
+  --tape: rgba(214, 192, 148, 0.92);
+  --dymo: #2a3b5c;           /* navy label-maker tape (lifted so it reads on graphite) */
+  --dymo-ink: #f2f3f5;       /* 10:1 */
+  --accent: #f2783a;         /* safety orange: buttons, focus, highlights; large text only on mat */
+  --accent-2: #c44c17;       /* orange as text on paper, bold/large/markers only */
+  --accent-ink: #1c1b19;     /* 6.2:1 on orange */
+  --shadow-paper: 0 1px 0 rgba(0, 0, 0, 0.12), 0 12px 28px -10px rgba(0, 0, 0, 0.6);
 
   /* Fonts */
   /* Malayalam letters fall through to the --font-ml* faces automatically. */
@@ -60,34 +61,36 @@
 }
 
 
-/* ─── Light theme: a pale cutting mat in daylight. Follows the visitor's system
-   setting unless they pick one with the header switch (html[data-theme]). Paper,
-   label tape and the whiteboard stay the same objects in both themes. ─── */
+/* ─── Light theme: a pale coir-grey mat in daylight. Follows the visitor's system
+   setting unless they pick one with the header switch (html[data-theme]). Paper is
+   brighter in daylight; the whiteboard and orange stay the same objects. ─── */
 :root[data-theme="light"] {
-  --mat: #d7ddd0;
-  --mat-2: #c9d1c1;
-  --mat-line: rgba(23, 52, 42, 0.1);
-  --mat-line-strong: rgba(23, 52, 42, 0.22);
-  --mat-ink: #16231d;        /* 12:1 on the light mat */
-  --mat-ink-2: #3b4a41;      /* 7.4:1 */
-  --paper: #fbf8f0;
-  --paper-2: #efe9da;
-  --tape: rgba(222, 199, 140, 0.9);
-  --shadow-paper: 0 1px 0 rgba(0, 0, 0, 0.06), 0 10px 22px -12px rgba(30, 40, 30, 0.35);
+  --mat: #dcd7ca;
+  --mat-2: #cec8b9;
+  --mat-line: rgba(40, 34, 24, 0.07);
+  --mat-line-strong: rgba(40, 34, 24, 0.14);
+  --mat-ink: #302e2a;        /* 9.4:1 on the light mat */
+  --mat-ink-2: #55524b;      /* 5.4:1 (4.7 on mat-2) */
+  --paper: #fcfaf5;
+  --paper-2: #efe8d8;
+  --tape: rgba(204, 174, 112, 0.92);
+  --dymo: #1f2c44;
+  --shadow-paper: 0 1px 0 rgba(0, 0, 0, 0.06), 0 10px 22px -12px rgba(40, 32, 20, 0.36);
   color-scheme: light;
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
-    --mat: #d7ddd0;
-    --mat-2: #c9d1c1;
-    --mat-line: rgba(23, 52, 42, 0.1);
-    --mat-line-strong: rgba(23, 52, 42, 0.22);
-    --mat-ink: #16231d;
-    --mat-ink-2: #3b4a41;
-    --paper: #fbf8f0;
-    --paper-2: #efe9da;
-    --tape: rgba(222, 199, 140, 0.9);
-    --shadow-paper: 0 1px 0 rgba(0, 0, 0, 0.06), 0 10px 22px -12px rgba(30, 40, 30, 0.35);
+    --mat: #dcd7ca;
+    --mat-2: #cec8b9;
+    --mat-line: rgba(40, 34, 24, 0.07);
+    --mat-line-strong: rgba(40, 34, 24, 0.14);
+    --mat-ink: #302e2a;        /* 9.4:1 on the light mat */
+    --mat-ink-2: #55524b;      /* 5.4:1 (4.7 on mat-2) */
+    --paper: #fcfaf5;
+    --paper-2: #efe8d8;
+    --tape: rgba(204, 174, 112, 0.92);
+    --dymo: #1f2c44;
+    --shadow-paper: 0 1px 0 rgba(0, 0, 0, 0.06), 0 10px 22px -12px rgba(40, 32, 20, 0.36);
     color-scheme: light;
   }
 }

@@ -10,27 +10,27 @@
 
 export type Phase = "ready" | "playing" | "paused" | "over";
 export type Cause = "crow" | "kite" | "water";
-export type Result = { score: number; parcels: number; best: number; newBest: boolean; cause: Cause };
+export type Result = { score: number; parcels: number; best: number; newBest: boolean; cause: Cause; durationMs: number };
 
 type Hazard = { kind: "crow" | "kite"; x: number; y: number; baseY: number; phase: number; r: number };
 type Parcel = { x: number; y: number; baseY: number; phase: number };
 type Feature = { kind: "building" | "tank" | "palm" | "net"; x: number; w: number; h: number; lean: number };
 
-// The screen is a device, not the mat: one fixed night-over-the-backwaters palette
+// The screen is a device, not the mat: one fixed navy-dusk-over-the-backwaters palette
 // that reads the same in the site's dark and light themes.
 const C = {
-  sky: "#123329",
-  skyHigh: "#0e2a22",
-  sun: "#ff6a2b",
-  far: "#1f4f42",
-  viaduct: "#2b6553",
+  sky: "#1a2740",
+  skyHigh: "#101827",
+  sun: "#f47a3c",
+  far: "#243656",
+  viaduct: "#31425f",
   train: "#e8e4d8",
-  near: "#0a1f19",
-  water: "#0c2822",
-  waterLine: "#3b7a67",
+  near: "#0a0f1a",
+  water: "#0d1422",
+  waterLine: "#4a5f86",
   paper: "#f3efe4",
   ink: "#141514",
-  accent: "#ff6a2b",
+  accent: "#f47a3c",
   kraft: "#c99b5c",
   tape: "#e8d6a3",
 };
@@ -243,7 +243,7 @@ export function createGame(
       };
       raf = requestAnimationFrame(settle);
     } else draw();
-    opts.onOver({ score: s, parcels, best, newBest, cause });
+    opts.onOver({ score: s, parcels, best, newBest, cause, durationMs: Math.round(t * 1000) });
   }
 
   // ── Drawing ──

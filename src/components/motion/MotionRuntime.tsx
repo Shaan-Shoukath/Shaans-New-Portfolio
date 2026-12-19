@@ -47,7 +47,9 @@ export function MotionRuntime() {
     // ── Smooth scroll ──
     let lenis: Lenis | null = null;
     if (finePointer) {
-      lenis = new Lenis({ duration: 1.15, smoothWheel: true });
+      // lerp (frame-rate independent damping) glides through trackpad and wheel input alike;
+      // the old fixed-duration tween restarted on every wheel tick and stuttered on trackpads.
+      lenis = new Lenis({ lerp: 0.1, smoothWheel: true, wheelMultiplier: 1 });
       (window as LenisWindow).__lenis = lenis;
       lenis.on("scroll", ScrollTrigger.update);
       const tick = (time: number) => lenis?.raf(time * 1000);
@@ -105,9 +107,9 @@ export function MotionRuntime() {
           onSplit(self) {
             return gsap.from(self.lines, {
               yPercent: 110,
-              duration: 1.2,
-              ease: "expo.out",
-              stagger: 0.09,
+              duration: 1,
+              ease: "power4.out",
+              stagger: 0.08,
               scrollTrigger: { trigger: el, start: "top 88%", once: true },
             });
           },
@@ -116,12 +118,12 @@ export function MotionRuntime() {
 
       // ── Generic entrances, batched so siblings stagger together ──
       const reveals = gsap.utils.toArray<HTMLElement>("[data-reveal]");
-      gsap.set(reveals, { autoAlpha: 0, y: 40 });
+      gsap.set(reveals, { autoAlpha: 0, y: 28 });
       ScrollTrigger.batch(reveals, {
         start: "top 90%",
         once: true,
         onEnter: (batch) =>
-          gsap.to(batch, { autoAlpha: 1, y: 0, duration: 1.1, ease: "expo.out", stagger: 0.09, overwrite: true }),
+          gsap.to(batch, { autoAlpha: 1, y: 0, duration: 0.9, ease: "power3.out", stagger: 0.07, overwrite: true, force3D: true }),
       });
 
       // ── Projects: pinned horizontal gallery on desktop ──
@@ -187,8 +189,10 @@ export function MotionRuntime() {
 
     // Nav links decode on hover.
     const onHover = (e: Event) => {
+      // Scramble the label only: scrambling the link would wipe its number span.
       const a = (e.target as Element | null)?.closest<HTMLElement>(".site-header__nav a");
-      if (a) scramble(a);
+      const label = a?.querySelector<HTMLElement>(".site-header__label");
+      if (label) scramble(label);
     };
     document.addEventListener("pointerover", onHover);
     cleanups.push(() => document.removeEventListener("pointerover", onHover));
@@ -207,7 +211,7 @@ export function scrollToId(id: string) {
   const target = document.getElementById(id);
   if (!target) return;
   const lenis = (window as LenisWindow).__lenis;
-  if (lenis) lenis.scrollTo(target, { offset: 0, duration: 1.4 });
+  if (lenis) lenis.scrollTo(target, { offset: 0, duration: 1.2, easing: (t) => 1 - Math.pow(1 - t, 4) });
   else target.scrollIntoView({ behavior: "smooth", block: "start" });
   history.replaceState(null, "", `#${id}`);
 }

@@ -3,6 +3,9 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { MiniShaan } from "@/components/mini-shaan/MiniShaan";
 import { createGame, readBest, type Phase, type Result } from "./engine";
+import { Leaderboard } from "./Leaderboard";
+import { NameEntry } from "./NameEntry";
+import { startRun, type Run } from "./leaderboard-client";
 
 const CAUSE: Record<Result["cause"], string> = {
   crow: "A crow took it personally.",
@@ -18,6 +21,11 @@ export default function DroneRun({ onClose }: { onClose: () => void }) {
   const [result, setResult] = useState<Result | null>(null);
   const [best] = useState(readBest);
   const [announce, setAnnounce] = useState("");
+  // The signed run (null = leaderboard offline) and the name step after game over.
+  const runRef = useRef<Run | null>(null);
+  const [ask, setAsk] = useState<Run | null>(null);
+  const [saved, setSaved] = useState<{ name: string; rank: number | null } | null>(null);
+  const [boardVersion, setBoardVersion] = useState(0);
   const howId = useId();
 
   useEffect(() => {
@@ -32,6 +40,8 @@ export default function DroneRun({ onClose }: { onClose: () => void }) {
       },
       onOver: (r) => {
         setResult(r);
+        setAsk(runRef.current && r.score > 0 ? runRef.current : null);
+        runRef.current = null;
         setAnnounce(
           `Game over. ${CAUSE[r.cause]} Score ${r.score}, ${r.parcels} parcels. ${r.newBest ? "New best!" : `Best ${r.best}.`}`,
         );
@@ -46,6 +56,10 @@ export default function DroneRun({ onClose }: { onClose: () => void }) {
 
   const start = () => {
     setAnnounce("");
+    setAsk(null);
+    setSaved(null);
+    runRef.current = null;
+    void startRun("arcade").then((run) => (runRef.current = run));
     gameRef.current?.start();
   };
 
@@ -107,14 +121,35 @@ export default function DroneRun({ onClose }: { onClose: () => void }) {
             <span className="dymo">Parcels {result.parcels}</span>
             <span className="dymo dymo--orange">Best {result.best}</span>
           </p>
-          <div className="drone-run__actions">
-            <button type="button" className="btn btn--primary" onClick={start} autoFocus>
-              Restart
-            </button>
-            <button type="button" className="btn btn--ghost" onClick={onClose}>
-              Close
-            </button>
-          </div>
+          {ask ? (
+            <NameEntry
+              run={ask}
+              result={{ score: result.score, parcels: result.parcels, durationMs: result.durationMs, cause: result.cause }}
+              onDone={(done) => {
+                setAsk(null);
+                setSaved(done);
+                if (done) setBoardVersion((v) => v + 1);
+              }}
+            />
+          ) : (
+            <>
+              {saved && (
+                <p className="drone-run__best">
+                  On the board as {saved.name}
+                  {saved.rank ? `, number ${saved.rank} today` : ""}.
+                </p>
+              )}
+              <div className="drone-run__actions">
+                <button type="button" className="btn btn--primary" onClick={start} autoFocus>
+                  Restart
+                </button>
+                <button type="button" className="btn btn--ghost" onClick={onClose}>
+                  Close
+                </button>
+              </div>
+            </>
+          )}
+          <Leaderboard mode="arcade" version={boardVersion} />
         </div>
       )}
 
