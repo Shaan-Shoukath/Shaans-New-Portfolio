@@ -2,8 +2,11 @@ import { SectionHead } from "./SectionHead";
 import { ArrowUpRight, Github } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { projectPath, slugify } from "@/lib/projects";
-import { productImages, projectExtras, workProducts } from "@/content/site";
+import type { CSSProperties } from "react";
+import { ProofLine } from "@/components/projects/ProofLine";
+import { getRepoCounts } from "@/lib/github";
+import { projectPath, proofItems, slugify, type ProofItem } from "@/lib/projects";
+import { productImages, productStats, projectExtras, workProducts } from "@/content/site";
 import type { Project } from "@/lib/types";
 
 type Panel = {
@@ -17,7 +20,40 @@ type Panel = {
   kind: string;
   image?: string;
   role?: string;
+  proof: ProofItem[];
 };
+
+// Each part sits a little crooked on the mat, never two the same way in a row.
+const TILTS = [-1.1, 0.7, -0.4, 1.2, -0.8, 0.4, -1.3, 0.9];
+
+/**
+ * Stickers slapped on a few parts, by position (they're jokes about the builder,
+ * not claims about the project). Decorative: hidden from screen readers.
+ */
+const STICKERS: Record<number, { ml?: string; text: string }> = {
+  0: { ml: "കിടു", text: "kidu = killer" },
+  2: { text: "works on my machine™" },
+  4: { ml: "ശരിയാക്കാം", text: "i'll fix it (later)" },
+  7: { ml: "പൊളി", text: "poli = lit" },
+};
+
+function Sticker({ n }: { n: number }) {
+  const s = STICKERS[n];
+  if (!s) return null;
+  return (
+    <span
+      className={`part__sticker${s.ml ? " part__sticker--ml" : ""}${s.ml && s.ml.length > 5 ? " part__sticker--long" : ""}`}
+      aria-hidden="true"
+    >
+      {s.ml && (
+        <span lang="ml" className="ml">
+          {s.ml}
+        </span>
+      )}
+      <span className="part__sticker-gloss">{s.text}</span>
+    </span>
+  );
+}
 
 function Links({
   live,
@@ -31,19 +67,19 @@ function Links({
   also?: { name: string; url: string }[];
 }) {
   return (
-    <div className="project__links">
+    <div className="part__links">
       {also?.map((a) => (
-        <a key={a.name} href={a.url} target="_blank" rel="noopener" className="link-pill" data-track={a.name}>
+        <a key={a.name} href={a.url} target="_blank" rel="noopener" className="part__link" data-track={a.name}>
           {a.name} <ArrowUpRight aria-hidden="true" />
         </a>
       ))}
       {live && (
-        <a href={live} target="_blank" rel="noopener" className="link-pill" data-track={`${title} live`}>
+        <a href={live} target="_blank" rel="noopener" className="part__link part__link--go" data-track={`${title} live`}>
           Visit <ArrowUpRight aria-hidden="true" />
         </a>
       )}
       {code && (
-        <a href={code} target="_blank" rel="noopener" className="link-pill link-pill--ghost" data-track={`${title} code`}>
+        <a href={code} target="_blank" rel="noopener" className="part__link" data-track={`${title} code`}>
           <Github aria-hidden="true" /> Code
         </a>
       )}
@@ -51,7 +87,7 @@ function Links({
   );
 }
 
-export function Projects({
+export async function Projects({
   projects,
   level,
 }: {
@@ -59,97 +95,116 @@ export function Projects({
   level?: "h1" | "h2";
 }) {
   const featured = projects.filter((p) => p.featured);
+  const products = Object.entries(workProducts)
+    .filter(([company]) => company === "Lascade" || company === "LNO Technologies")
+    .flatMap(([company, list]) => list.filter((w) => w.url).map((w) => ({ company, w })));
+
+  // Live stars/forks (cached 24h; {} without GITHUB_TOKEN, so nothing renders).
+  const counts = await getRepoCounts([
+    ...featured.map((p) => p.github_url),
+    ...products.flatMap(({ w }) => [w.url, ...(w.also?.map((a) => a.url) ?? [])]),
+  ]);
 
   const panels: Panel[] = [
-    ...featured.map((p) => ({
-      key: p.id,
-      title: p.title,
-      text: p.description ?? "",
-      stack: p.tech_stack.join(" · "),
-      live: p.live_url,
-      code: p.github_url,
-      kind: "Open source & side builds",
-      image: projectExtras(p).image ?? p.image_url ?? undefined,
-      role: projectExtras(p).role,
+    ...featured.map((p) => {
+      const extras = projectExtras(p);
+      return {
+        key: p.id,
+        title: p.title,
+        text: p.description ?? "",
+        stack: p.tech_stack.join(" · "),
+        live: p.live_url,
+        code: p.github_url,
+        kind: "Open source & side builds",
+        image: extras.image ?? p.image_url ?? undefined,
+        role: extras.role,
+        proof: proofItems({ repo: p.github_url, stats: extras.stats }, counts),
+      };
+    }),
+    ...products.map(({ company, w }) => ({
+      key: w.name,
+      title: w.name,
+      text: w.summary,
+      stack: "",
+      live: w.also ? null : w.url,
+      code: null,
+      also: w.also,
+      kind: `Shipped at ${company}`,
+      image: productImages[w.name],
+      role: company === "Lascade" ? "Backend" : "Solution architecture",
+      proof: proofItems({ repo: w.url, stats: productStats[w.name] }, counts),
     })),
-    ...Object.entries(workProducts)
-      .filter(([company]) => company === "Lascade" || company === "LNO Technologies")
-      .flatMap(([company, list]) =>
-        list
-          .filter((w) => w.url)
-          .map((w) => ({
-            key: w.name,
-            title: w.name,
-            text: w.summary,
-            stack: "",
-            live: w.also ? null : w.url,
-            code: null,
-            also: w.also,
-            kind: `Shipped at ${company}`,
-            image: productImages[w.name],
-            role: company === "Lascade" ? "Backend" : "Solution architecture",
-          }))
-      ),
   ];
 
   return (
     <section id="projects" className="band band--projects" aria-labelledby="projects-title">
       <SectionHead level={level} id="projects" label={level === "h1" ? "Projects" : "04 / Projects"} title="Things I've built" lede="Open-source tools, hardware builds and the products I ship at work." />
+      <p className="projects__note hand">
+        Software one month, drones the next. Whatever was fun, it ended up on the bench.
+      </p>
 
-      {/* Desktop: pinned and driven sideways by scroll (MotionRuntime). Phones: a plain stack. */}
+      {/* ≥1024px with motion: pinned and driven sideways by scroll (MotionRuntime).
+          Otherwise a native swipe row with scroll-snap; the next part peeks in. */}
       <div className="gallery" data-gallery>
         <ol className="gallery__track">
           {panels.map((p, i) => {
-            // Every panel has a case page; the screenshot and title open it, the pills go off-site.
+            // Every panel has a case page; the print and title open it, the links go off-site.
             const href = projectPath(slugify(p.title));
-            const screen = p.image ? (
-              <Image
-                src={p.image}
-                alt={`${p.title}: screenshot`}
-                fill
-                sizes="(max-width: 900px) 92vw, 34rem"
-                className="panel__img"
-                // The gallery is several screens down: all lazy, so nothing competes with the hero.
-                loading="lazy"
-                decoding="async"
-              />
-            ) : (
-              <span className="panel__grid" aria-hidden="true" />
-            );
+            const style = { "--tilt": `${TILTS[i % TILTS.length]}deg` } as CSSProperties;
             return (
-            <li key={p.key} className="panel">
-              {/* The screenshot opens the case page too; the title link is the accessible one. */}
-              <Link
-                href={href}
-                className="panel__screen"
-                tabIndex={-1}
-                aria-hidden="true"
-                data-track={`${p.title} screenshot`}
-                data-cursor-label="Open"
-              >
-                {screen}
-              </Link>
-              <div className="panel__body">
-                <p className="panel__meta">
-                  <span className="panel__index">
-                    {String(i + 1).padStart(2, "0")}/{String(panels.length).padStart(2, "0")}
-                  </span>
-                  <span>{p.kind}</span>
-                  {p.role && <span className="panel__role">{p.role}</span>}
-                </p>
-                <h3 className="panel__title">
-                  <Link href={href}>{p.title}</Link>
-                </h3>
-                <p className="panel__text">{p.text}</p>
-                {p.stack && <p className="panel__stack">{p.stack}</p>}
-                <Links live={p.live} code={p.code} title={p.title} also={p.also} />
-              </div>
-            </li>
+              <li key={p.key} className="part">
+                <div className="part__sheet paper taped" style={style}>
+                  <Sticker n={i} />
+                  {/* The print opens the case page too; the title link is the accessible one. */}
+                  <Link
+                    href={href}
+                    className="part__print"
+                    tabIndex={-1}
+                    aria-hidden="true"
+                    data-track={`${p.title} screenshot`}
+                    data-cursor-label="Open"
+                  >
+                    {p.image ? (
+                      <Image
+                        src={p.image}
+                        alt=""
+                        fill
+                        sizes="(max-width: 1023px) 84vw, 30rem"
+                        className="part__img"
+                        // Only the first two can be on screen when the row arrives.
+                        loading={i < 2 ? "eager" : "lazy"}
+                        decoding="async"
+                      />
+                    ) : (
+                      <span className="part__blank stencil">{p.title}</span>
+                    )}
+                  </Link>
+
+                  <div className="part__tag tag">
+                    <h3 className="part__title">
+                      <Link href={href}>{p.title}</Link>
+                    </h3>
+                    {p.role && <p className="part__role hand">{p.role}</p>}
+                  </div>
+
+                  <div className="part__body">
+                    <p className="part__meta">
+                      <span>
+                        {String(i + 1).padStart(2, "0")}/{String(panels.length).padStart(2, "0")}
+                      </span>
+                      <span>{p.kind}</span>
+                    </p>
+                    <p className="part__text">{p.text}</p>
+                    {p.stack && <p className="part__stack">{p.stack}</p>}
+                    <ProofLine items={p.proof} className="part__proof" />
+                    <Links live={p.live} code={p.code} title={p.title} also={p.also} />
+                  </div>
+                </div>
+              </li>
             );
           })}
         </ol>
       </div>
-
     </section>
   );
 }

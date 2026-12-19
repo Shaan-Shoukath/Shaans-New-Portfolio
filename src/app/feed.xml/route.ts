@@ -30,13 +30,17 @@ ${p.tags.map((t) => `      <category>${esc(t)}</category>`).join("\n")}
     <title>${esc(`${siteConfig.name}: Writing`)}</title>
     <link>${absoluteUrl("/blog")}</link>
     <atom:link href="${absoluteUrl("/feed.xml")}" rel="self" type="application/rss+xml" />
-    <description>Notes from Shaan Shoukath on robots, drones, apps and the backends behind them.</description>
-    <language>en</language>
+    <description>Notes from Shaan Shoukath, an engineer from Kochi, on backends, drones, makerspace software and what each build taught him.</description>
+    <language>en-IN</language>
+    <copyright>${esc(siteConfig.name)}</copyright>
 ${posts[0] ? `    <lastBuildDate>${new Date(posts[0].created_at).toUTCString()}</lastBuildDate>\n` : ""}${items}
   </channel>
 </rss>
 `;
   return new Response(xml, {
-    headers: { "Content-Type": "application/rss+xml; charset=utf-8" },
+    headers: {
+      "Content-Type": "application/rss+xml; charset=utf-8",
+      "Cache-Control": "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400",
+    },
   });
 }

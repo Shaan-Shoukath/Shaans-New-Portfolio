@@ -32,7 +32,7 @@ export function RepoIndex({ items, categories }: { items: RepoItem[]; categories
           <button
             key={c}
             type="button"
-            className="chip"
+            className={`chip dymo${active === c ? " dymo--orange" : ""}`}
             aria-pressed={active === c}
             onClick={() => setActive(c)}
           >

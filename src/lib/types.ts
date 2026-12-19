@@ -76,3 +76,45 @@ export interface HeroImage {
   active: boolean;
   created_at: string;
 }
+
+/** One marker stroke on the guestbook board: colour, width, flat [x,y,x,y,…] in board space. */
+export interface GuestbookStroke {
+  c: string;
+  w: number;
+  p: number[];
+}
+
+/** An approved guestbook mark as the public site reads it (no ip_hash, no status). */
+export interface GuestbookEntry {
+  id: string;
+  name: string;
+  note: string | null;
+  strokes: GuestbookStroke[];
+  width: number;
+  height: number;
+  created_at: string;
+}
+
+/** A guestbook row as the admin sees it. */
+export interface GuestbookRow extends GuestbookEntry {
+  status: "pending" | "approved" | "hidden";
+  approved_at: string | null;
+  ip_hash: string | null;
+}
+
+/** A game_scores row as the admin sees it (migration 012). `parcels` holds rings for "endless". */
+export interface GameScoreRow {
+  id: string;
+  run_id: string;
+  run_ref: string;
+  mode: "endless" | "mission" | "arcade";
+  name: string;
+  score: number;
+  parcels: number;
+  duration_ms: number;
+  cause: string | null;
+  day: string;
+  ip_hash: string | null;
+  status: "live" | "hidden";
+  created_at: string;
+}

@@ -6,13 +6,19 @@ import { Cursor } from "@/components/motion/Cursor";
 import { MotionRuntime } from "@/components/motion/MotionRuntime";
 import { socialLinks } from "@/content/site";
 import { getSearchIndex } from "@/lib/search-index";
-import "./portfolio.css";
+// The bench: base tokens and primitives first, then one file per area.
+import "./bench/base.css";
+import "./bench/sections.css";
+import "./bench/hero.css";
+import "./bench/projects.css";
+import "./bench/guestbook.css";
+import "./bench/press.css";
 
 export default async function MainLayout({ children }: { children: React.ReactNode }) {
   // Same cached, cookie-less reads as the pages, so this keeps them static.
   const searchIndex = await getSearchIndex();
   return (
-    <div className="film-grain">
+    <div className="bench">
       <a href="#main" className="skip-link">
         Skip to content
       </a>

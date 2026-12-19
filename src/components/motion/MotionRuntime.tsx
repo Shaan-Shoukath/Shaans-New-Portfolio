@@ -12,6 +12,9 @@ gsap.registerPlugin(ScrollTrigger, SplitText);
 type LenisWindow = Window & { __lenis?: Lenis };
 
 export const INTRO_DONE = "intro:done";
+/** Dispatched on window by the hero game when it opens and closes. */
+export const GAME_OPEN = "game:open";
+export const GAME_CLOSE = "game:close";
 
 /**
  * Page-wide motion, one island:
@@ -19,7 +22,8 @@ export const INTRO_DONE = "intro:done";
  *  - SplitText masked line reveals for [data-split] headings
  *  - Batched entrances for [data-reveal]
  *  - Hero intro timeline, held until the first-visit loader lifts
- *  - Spotlight + magnetic pointer helpers
+ *  - The pinned projects gallery on desktop
+ *  - Lenis pauses while the hero game is open (game:open / game:close)
  * Everything is visible by default; JS only adds motion on top. Reduced
  * motion skips it all.
  */
@@ -43,7 +47,9 @@ export function MotionRuntime() {
     // ── Smooth scroll ──
     let lenis: Lenis | null = null;
     if (finePointer) {
-      lenis = new Lenis({ duration: 1.15, smoothWheel: true });
+      // lerp (frame-rate independent damping) glides through trackpad and wheel input alike;
+      // the old fixed-duration tween restarted on every wheel tick and stuttered on trackpads.
+      lenis = new Lenis({ lerp: 0.1, smoothWheel: true, wheelMultiplier: 1 });
       (window as LenisWindow).__lenis = lenis;
       lenis.on("scroll", ScrollTrigger.update);
       const tick = (time: number) => lenis?.raf(time * 1000);
@@ -55,6 +61,16 @@ export function MotionRuntime() {
         delete (window as LenisWindow).__lenis;
       });
     }
+
+    // The hero game owns the wheel and keys while it is open: pause smooth scroll.
+    const onGameOpen = () => lenis?.stop();
+    const onGameClose = () => lenis?.start();
+    window.addEventListener(GAME_OPEN, onGameOpen);
+    window.addEventListener(GAME_CLOSE, onGameClose);
+    cleanups.push(() => {
+      window.removeEventListener(GAME_OPEN, onGameOpen);
+      window.removeEventListener(GAME_CLOSE, onGameClose);
+    });
 
     const ctx = gsap.context(() => {
       // ── Hero intro ──
@@ -72,8 +88,7 @@ export function MotionRuntime() {
           })
           // Slide only, no fade: the brief is the LCP element, and an opacity-0 start would
           // delay LCP until the fade ends (measured 3.6s on a repeat visit).
-          .from([".hero__name", ".hero__desc"], { y: 24, duration: 1, ease: "expo.out", stagger: 0.12 }, 0.2)
-          .from(".point-stage", { autoAlpha: 0, scale: 1.04, duration: 1.8, ease: "power2.out" }, 0.1);
+          .from([".hero__name", ".hero__desc"], { y: 24, duration: 1, ease: "expo.out", stagger: 0.12 }, 0.2);
 
         const play = () => tl.play();
         if (root.classList.contains("intro-running")) {
@@ -92,9 +107,9 @@ export function MotionRuntime() {
           onSplit(self) {
             return gsap.from(self.lines, {
               yPercent: 110,
-              duration: 1.2,
-              ease: "expo.out",
-              stagger: 0.09,
+              duration: 1,
+              ease: "power4.out",
+              stagger: 0.08,
               scrollTrigger: { trigger: el, start: "top 88%", once: true },
             });
           },
@@ -103,12 +118,12 @@ export function MotionRuntime() {
 
       // ── Generic entrances, batched so siblings stagger together ──
       const reveals = gsap.utils.toArray<HTMLElement>("[data-reveal]");
-      gsap.set(reveals, { autoAlpha: 0, y: 40 });
+      gsap.set(reveals, { autoAlpha: 0, y: 28 });
       ScrollTrigger.batch(reveals, {
         start: "top 90%",
         once: true,
         onEnter: (batch) =>
-          gsap.to(batch, { autoAlpha: 1, y: 0, duration: 1.1, ease: "expo.out", stagger: 0.09, overwrite: true }),
+          gsap.to(batch, { autoAlpha: 1, y: 0, duration: 0.9, ease: "power3.out", stagger: 0.07, overwrite: true, force3D: true }),
       });
 
       // ── Projects: pinned horizontal gallery on desktop ──
@@ -145,19 +160,8 @@ export function MotionRuntime() {
         });
       });
 
-      // ── Community: the page eases into a light theme, then back to noir ──
-      const community = document.getElementById("community");
-      if (community) {
-        ScrollTrigger.create({
-          trigger: community,
-          start: "top 55%",
-          end: "bottom 75%",
-          toggleClass: { targets: root, className: "theme-light" },
-        });
-      }
-
-      // ── Unfolding a role row changes the page height; the pinned gallery and
-      // theme trigger below it must re-measure. "toggle" doesn't bubble, so capture. ──
+      // ── Unfolding a role row changes the page height; the pinned gallery below
+      // it must re-measure. "toggle" doesn't bubble, so capture. ──
       let refreshTimer = 0;
       const onToggle = (e: Event) => {
         if (!(e.target instanceof HTMLDetailsElement)) return;
@@ -180,42 +184,15 @@ export function MotionRuntime() {
           onEnter: () => scramble(el),
         });
       });
-
-      // ── Bench light: one continuous dim instead of opaque sheets sliding over it ──
-      // Dims while the statement reads, comes back for the domains story, and fades
-      // out before the work band so its top edge never cuts through the drawing.
-      const stage = document.querySelector<HTMLElement>(".point-stage");
-      const statement = document.querySelector<HTMLElement>(".statement");
-      const domains = document.getElementById("domains");
-      const work = document.getElementById("work");
-      if (stage && statement && domains) {
-        const clamp = gsap.utils.clamp(0, 1);
-        const dim = () => {
-          const vh = window.innerHeight;
-          const into = (el: HTMLElement, span: number) => clamp((vh - el.getBoundingClientRect().top) / (vh * span));
-          const out = work ? into(work, 0.5) : 0;
-          const level = (1 - 0.82 * into(statement, 0.65) + 0.82 * into(domains, 0.6)) * (1 - out);
-          stage.style.setProperty("--bench", clamp(level).toFixed(3));
-        };
-        ScrollTrigger.create({ start: 0, end: "max", onUpdate: dim, onRefresh: dim });
-        cleanups.push(() => stage.style.removeProperty("--bench"));
-      }
-
-      // ── Statement words drift up slightly as the paragraph scrubs ──
-      gsap.utils.toArray<HTMLElement>(".statement__text").forEach((el) => {
-        gsap.from(el, {
-          y: 60,
-          ease: "none",
-          scrollTrigger: { trigger: el, start: "top bottom", end: "center center", scrub: true },
-        });
-      });
     });
     cleanups.push(() => ctx.revert());
 
     // Nav links decode on hover.
     const onHover = (e: Event) => {
+      // Scramble the label only: scrambling the link would wipe its number span.
       const a = (e.target as Element | null)?.closest<HTMLElement>(".site-header__nav a");
-      if (a) scramble(a);
+      const label = a?.querySelector<HTMLElement>(".site-header__label");
+      if (label) scramble(label);
     };
     document.addEventListener("pointerover", onHover);
     cleanups.push(() => document.removeEventListener("pointerover", onHover));
@@ -223,33 +200,6 @@ export function MotionRuntime() {
     // Fonts change line breaks; re-measure once they're in.
     document.fonts?.ready.then(() => ScrollTrigger.refresh());
 
-    // ── Pointer helpers ──
-    const onPointer = (e: PointerEvent) => {
-      const target = (e.target as Element | null)?.closest<HTMLElement>("[data-spotlight]");
-      if (target) {
-        const r = target.getBoundingClientRect();
-        target.style.setProperty("--mx", `${e.clientX - r.left}px`);
-        target.style.setProperty("--my", `${e.clientY - r.top}px`);
-      }
-      const magnet = (e.target as Element | null)?.closest<HTMLElement>("[data-magnetic]");
-      document.querySelectorAll<HTMLElement>("[data-magnetic]").forEach((m) => {
-        if (m !== magnet) {
-          m.style.removeProperty("--pull-x");
-          m.style.removeProperty("--pull-y");
-        }
-      });
-      if (magnet) {
-        const r = magnet.getBoundingClientRect();
-        magnet.style.setProperty("--pull-x", `${(e.clientX - r.left - r.width / 2) * 0.25}px`);
-        magnet.style.setProperty("--pull-y", `${(e.clientY - r.top - r.height / 2) * 0.35}px`);
-      }
-    };
-    if (finePointer) {
-      window.addEventListener("pointermove", onPointer, { passive: true });
-      cleanups.push(() => window.removeEventListener("pointermove", onPointer));
-    }
-
-    cleanups.push(() => root.classList.remove("theme-light"));
     return () => cleanups.reverse().forEach((fn) => fn());
   }, [pathname]);
 
@@ -261,7 +211,7 @@ export function scrollToId(id: string) {
   const target = document.getElementById(id);
   if (!target) return;
   const lenis = (window as LenisWindow).__lenis;
-  if (lenis) lenis.scrollTo(target, { offset: 0, duration: 1.4 });
+  if (lenis) lenis.scrollTo(target, { offset: 0, duration: 1.2, easing: (t) => 1 - Math.pow(1 - t, 4) });
   else target.scrollIntoView({ behavior: "smooth", block: "start" });
   history.replaceState(null, "", `#${id}`);
 }

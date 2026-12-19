@@ -1,3 +1,5 @@
+import { faq as sharedFaq } from "@/content/faq";
+import { press } from "@/content/press";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageShell } from "@/components/layout/PageShell";
@@ -15,6 +17,10 @@ export const metadata: Metadata = createPageMetadata({
   path: "/about",
   type: "profile",
 });
+
+// The general questions; the shared ones (Fake Shaan, domain hopping, Kanakku Pusthakam,
+// hardware) come from content/faq.ts so the llms files and this page say the same thing.
+const SHARED_FAQ = ["fake-shaan", "domains", "kanakku-pusthakam", "hardware"];
 
 const faqs = [
   {
@@ -41,6 +47,7 @@ const faqs = [
     q: "Where is Shaan Shoukath based?",
     a: "Shaan Shoukath is based in Kochi, Kerala, India.",
   },
+  ...sharedFaq.filter((f) => SHARED_FAQ.includes(f.id)).map((f) => ({ q: f.question, a: f.answer })),
 ];
 
 export default async function AboutPage() {
@@ -80,8 +87,12 @@ export default async function AboutPage() {
           about: { "@id": `${siteConfig.url}/#person` },
         }}
       />
-      <article className="prose-page">
+      <article className="prose-page sheet-page paper taped">
+        <p className="dymo">About</p>
         <h1>Engineer from Kochi who builds the whole stack.</h1>
+        <p className="prose-page__note hand" aria-hidden="true">
+          the fact sheet. the fun version is on the home page.
+        </p>
         <p className="lead">
           Shaan Shoukath is a backend engineer and solution architect from {profile.location}.{" "}
           {profile.currentRoles.map((r, i) => {
@@ -169,10 +180,25 @@ export default async function AboutPage() {
           ))}
         </ul>
 
+        <h2>In the press</h2>
+        <ul>
+          {press.map((p) => (
+            <li key={p.id}>
+              <a href={p.url} rel="noopener">
+                {p.title}
+              </a>{" "}
+              ({p.publisher} on {p.outlet}, {p.dateLabel}). {p.blurb}
+            </li>
+          ))}
+        </ul>
+        <p>
+          <Link href="/press">All press, with the videos</Link>
+        </p>
+
         <h2>Questions people ask</h2>
         {faqs.map((f) => (
           <section key={f.q}>
-            <h3 style={{ marginTop: "1.75rem", fontWeight: 600, color: "var(--ink)" }}>{f.q}</h3>
+            <h3>{f.q}</h3>
             <p>{f.a}</p>
           </section>
         ))}
@@ -182,6 +208,8 @@ export default async function AboutPage() {
           <a href={socialLinks.github} rel="me">GitHub</a> ·{" "}
           <a href={socialLinks.linkedin} rel="me">LinkedIn</a> ·{" "}
           <a href={socialLinks.medium} rel="me">Medium</a> ·{" "}
+          <a href={socialLinks.instagram} rel="me">Instagram</a> ·{" "}
+          <a href={socialLinks.photos} rel="me">Photography (@gallery.shaan)</a> ·{" "}
           <a href={socialLinks.resume}>Resume</a> · <Link href="/projects">Projects</Link> ·{" "}
           <Link href="/contact">Contact</Link>
         </p>

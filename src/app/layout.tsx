@@ -1,38 +1,38 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Mono, Instrument_Sans, Instrument_Serif, Schibsted_Grotesk } from "next/font/google";
+import { Baloo_Chettan_2, Big_Shoulders_Stencil, Bricolage_Grotesque, Chilanka, Gochi_Hand, Martian_Mono } from "next/font/google";
 import { INTRO_SKIP_SCRIPT } from "@/components/layout/IntroLoader";
 import { Toaster } from "@/components/ui/sonner";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { personJsonLd, siteConfig, websiteJsonLd } from "@/lib/seo";
 import "./globals.css";
 
-// Body: Instrument Sans (shares a foundry with the serif accent).
-const instrumentSans = Instrument_Sans({ variable: "--font-sans", subsets: ["latin"], display: "swap" });
+// The bench type system: each face is there to look like something on a real workbench.
+// Body: Bricolage Grotesque, a grotesk with ink-trap quirks and opsz + wdth axes: warm and a
+// little hand-made at text size, tight at heading size, so it sits beside the crate stencil.
+const bricolage = Bricolage_Grotesque({ variable: "--font-sans", subsets: ["latin"], axes: ["opsz", "wdth"], display: "swap" });
 
-// Display: Schibsted Grotesk, a tight editorial grotesk.
-const schibsted = Schibsted_Grotesk({
-  variable: "--font-heading",
+// Display: Big Shoulders Stencil, the lettering sprayed on parts crates.
+const stencil = Big_Shoulders_Stencil({
+  variable: "--font-display",
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  weight: ["700", "800", "900"],
   display: "swap",
+  adjustFontFallback: false,
 });
 
-// Editorial accent: one italic word per heading, never body copy.
-const instrumentSerif = Instrument_Serif({
-  variable: "--font-serif",
-  subsets: ["latin"],
-  weight: "400",
-  // Only the italic is ever used (accent words, hero name, domain list); the upright file was dead weight.
-  style: "italic",
-  display: "swap",
-});
+// Labels and data: Martian Mono, squeezed with its width axis for label-maker strips.
+const martian = Martian_Mono({ variable: "--font-mono-ui", subsets: ["latin"], axes: ["wdth"], display: "swap" });
 
-const dmMono = DM_Mono({
-  variable: "--font-mono-ui",
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  display: "swap",
-});
+// Handwriting: Gochi Hand, an upright felt-tip marker, for marker notes, tags and the guestbook
+// whiteboard. One weight only: never bold it, never body copy.
+const gochi = Gochi_Hand({ variable: "--font-hand", subsets: ["latin"], weight: "400", display: "swap" });
+
+// Malayalam, Malayalam subset only: the browser fetches them only on pages that show Malayalam
+// letters (unicode-range). Baloo Chettan 2 backs the display/body stacks, Chilanka the handwriting.
+const balooChettan = Baloo_Chettan_2({ variable: "--font-ml", subsets: ["malayalam"], weight: ["600", "800"], display: "swap", preload: false });
+const chilanka = Chilanka({ variable: "--font-ml-hand", subsets: ["malayalam"], weight: "400", display: "swap", preload: false });
+
+const THEME_SCRIPT = `try{var t=localStorage.getItem("bench-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
@@ -85,8 +85,11 @@ export const viewport: Viewport = {
   initialScale: 1,
   // Lets landscape iPhones use the full width; the CSS pads with env(safe-area-inset-*).
   viewportFit: "cover",
-  themeColor: "#050505",
-  colorScheme: "dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#2b2a27" },
+    { media: "(prefers-color-scheme: light)", color: "#dcd7ca" },
+  ],
+  colorScheme: "dark light",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -94,10 +97,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html
       lang="en-IN"
       suppressHydrationWarning
-      className={`${instrumentSans.variable} ${schibsted.variable} ${instrumentSerif.variable} ${dmMono.variable} antialiased`}
+      className={`${bricolage.variable} ${stencil.variable} ${martian.variable} ${gochi.variable} ${balooChettan.variable} ${chilanka.variable} antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: INTRO_SKIP_SCRIPT }} />
+        {/* Applies a saved theme choice before paint; no choice = follow the system. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
       </head>
       <body suppressHydrationWarning className="min-h-full bg-background text-foreground font-sans">

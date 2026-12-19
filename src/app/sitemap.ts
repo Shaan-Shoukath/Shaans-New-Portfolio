@@ -16,6 +16,7 @@ const staticRoutes: Array<{
   { path: "/simple", changeFrequency: "monthly", priority: 0.8, noLastMod: true },
   { path: "/projects", changeFrequency: "monthly", priority: 0.85 },
   { path: "/skills", changeFrequency: "monthly", priority: 0.7 },
+  { path: "/press", changeFrequency: "monthly", priority: 0.75 },
   { path: "/blog", changeFrequency: "weekly", priority: 0.7 },
   { path: "/resume", changeFrequency: "monthly", priority: 0.6 },
   { path: "/contact", changeFrequency: "yearly", priority: 0.5 },

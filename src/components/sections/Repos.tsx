@@ -4,6 +4,7 @@ import type { GitHubStats } from "@/lib/github";
 import { projectPath, slugify } from "@/lib/projects";
 import type { Project } from "@/lib/types";
 import { Ledger } from "./Ledger";
+import { Ml } from "./SectionHead";
 import { RepoIndex, type RepoItem } from "./RepoIndex";
 
 // First match wins, so a drone repo written in Python files under hardware, not backend.
@@ -82,6 +83,12 @@ export function Repos({
       title="Code in the open"
       lede="My most active repos on GitHub and the smaller experiments around them."
       count={stats}
+      sheet="parts"
+      note={
+        <p className="hand ledger__hand">
+          some of these even have READMEs. <Ml text="ഇതൊക്കെ എന്ത്" gloss="what's all this, then?" />
+        </p>
+      }
       className="band--repos"
       side={
         <a href={`https://github.com/${gh.user}`} target="_blank" rel="noopener" className="ledger__link" data-track="GitHub profile">

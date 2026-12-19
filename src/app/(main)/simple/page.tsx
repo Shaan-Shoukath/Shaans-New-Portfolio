@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image, { getImageProps } from "next/image";
+import Image from "next/image";
 import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
 import { period } from "@/components/sections/RoleBlocks";
@@ -19,11 +19,6 @@ export const metadata: Metadata = createPageMetadata({
   type: "profile",
   keywords: ["Shaan Shoukath", "Shaan Shoukath career", "Shaan Shoukath story", "engineer Kochi", "backend engineer Kerala"],
 });
-
-const banner = "/simple/bench-banner.webp";
-const bannerAlt = "Wireframe drawing of Shaan’s workbench: a server rack, laptop, ESP32 board, phone, drone and an AI network on one bench";
-const { props: bannerDesktop } = getImageProps({ src: banner, alt: "", width: 2400, height: 840, sizes: "100vw", priority: true });
-const { props: { srcSet: bannerMobile } } = getImageProps({ src: "/simple/bench-banner-mobile.webp", alt: "", width: 1400, height: 760, sizes: "100vw", priority: true });
 
 function When({ e }: { e: Experience }) {
   const start = isoDate(e.start_date);
@@ -102,20 +97,17 @@ export default async function SimplePage() {
         isPartOf: { "@id": `${siteConfig.url}/#website` },
         mainEntity: { "@id": `${siteConfig.url}/#person` },
         about: { "@id": `${siteConfig.url}/#person` },
-        primaryImageOfPage: { "@type": "ImageObject", url: absoluteUrl(banner), width: 2400, height: 840 },
       }} />
+      {/* Bench-native banner: a stencil line and label strips on the mat, no image. */}
       <header className="simple-banner">
-        <picture>
-          <source media="(max-width: 640px)" srcSet={bannerMobile} />
-          <img {...bannerDesktop} alt={bannerAlt} className="simple-banner__img" fetchPriority="high" />
-        </picture>
-        <div className="simple-banner__text">
-          <p className="simple-banner__title">Engineering <em>anything</em><span className="hero__period">.</span></p>
-          <p className="simple-banner__kicker">A career story, told simply</p>
-        </div>
+        <p className="dymo">A career story, told simply</p>
+        <p className="simple-banner__title">The story so far</p>
+        <p className="simple-banner__note hand" aria-hidden="true">
+          short version: <span lang="ml">പഠിക്കാൻ രസമാണ്</span> (learning is fun)
+        </p>
       </header>
 
-      <article className="simple-body">
+      <article className="simple-body sheet-page paper taped">
         <div className="simple-intro">
           <h1>{profile.name}</h1>
           <div className="simple-intro__meta">

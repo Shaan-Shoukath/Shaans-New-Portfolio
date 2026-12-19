@@ -24,12 +24,15 @@ export async function getSearchIndex(): Promise<SearchItem[]> {
     { group: "Go to", title: "Community", href: "/#community", keywords: "volunteer maker tinkerhub" },
     { group: "Go to", title: "Projects", href: "/#projects", keywords: "gallery built" },
     { group: "Go to", title: "Repos", href: "/#repos", keywords: "github code open source" },
+    { group: "Go to", title: "In the press", href: "/#press", keywords: "tinkerhub meet the maker maker of the month video podcast fake shaan" },
+    { group: "Go to", title: "Guestbook", href: "/#guestbook", keywords: "sign doodle draw whiteboard oppu" },
     { group: "Go to", title: "Contact", href: "/#contact", keywords: "email hire talk" },
   ];
   const pages: SearchItem[] = [
     { group: "Pages", title: "About me", href: "/about", keywords: "faq bio" },
     { group: "Pages", title: "All projects", href: "/projects" },
     { group: "Pages", title: "Skills", href: "/skills", keywords: "tools domains" },
+    { group: "Pages", title: "Press", href: "/press", keywords: "videos interview article" },
     { group: "Pages", title: "Blog", href: "/blog", keywords: "writing posts journal" },
   ];
   const projects: SearchItem[] = entries.map((e) => ({
@@ -57,6 +60,8 @@ export async function getSearchIndex(): Promise<SearchItem[]> {
     { group: "Elsewhere", title: "GitHub", href: socialLinks.github },
     { group: "Elsewhere", title: "LinkedIn", href: socialLinks.linkedin },
     { group: "Elsewhere", title: "Medium", href: socialLinks.medium },
+    { group: "Elsewhere", title: "Instagram", href: socialLinks.instagram, keywords: "shaan.shoukath" },
+    { group: "Elsewhere", title: "Photography (Instagram)", href: socialLinks.photos, keywords: "gallery.shaan photos" },
     { group: "Elsewhere", title: "Resume (PDF)", href: socialLinks.resume, keywords: "cv" },
     { group: "Elsewhere", title: "RSS feed", href: "/feed.xml" },
   ];

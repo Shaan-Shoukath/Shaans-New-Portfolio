@@ -1,105 +1,92 @@
-"use client";
-
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { emitShape } from "@/components/three/shape-events";
-import { shapeForDomain } from "@/components/three/stations";
-import { getDomainTone } from "@/lib/domain-tones";
+import Link from "next/link";
+import { domainWork } from "@/content/site";
+import { projectPath } from "@/lib/projects";
 import type { Domain } from "@/lib/types";
-
-const SHAPE_ACCENT: Record<string, string> = {
-  ember: "#e11d2a",
-  midnight: "#6f9cff",
-  moss: "#8fcf7a",
-  graphite: "#ef4444",
-  plum: "#e58fd0",
-};
+import { Ml, SectionHead } from "./SectionHead";
 
 /**
- * Pinned scrollytelling: the section is tall, its content sticks, and scroll
- * progress picks the active domain. The active domain drives the 3D morph.
- * Every domain's copy is in the HTML; inactive ones are only dimmed/hidden visually.
+ * The parts cabinet: one labelled drawer per domain. Shaan hops between them on
+ * purpose, so the drawers are all equal: no "main stack" drawer. Each drawer lists what
+ * got shipped in that domain (domainWork in site.ts, linked to the project pages) and
+ * carries a Malayalam sticker. Server-rendered, no scroll pinning.
  */
-export function DomainsStory({ domains }: { domains: Domain[] }) {
-  const ref = useRef<HTMLElement>(null);
-  const [active, setActive] = useState(0);
-  const [inView, setInView] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const pin = el.querySelector<HTMLElement>(".story__pin");
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      const r = el.getBoundingClientRect();
-      const travel = r.height - (pin?.offsetHeight ?? window.innerHeight);
-      const p = travel > 0 ? Math.min(Math.max(-r.top / travel, 0), 0.9999) : 0;
-      setActive(Math.floor(p * domains.length));
-      setInView(r.top < window.innerHeight * 0.5 && r.bottom > window.innerHeight * 0.5);
-    };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, [domains.length]);
-
-  useEffect(() => {
-    if (!inView) return;
-    const d = domains[active];
-    if (!d) return;
-    emitShape({
-      shape: shapeForDomain(d.title),
-      accent: SHAPE_ACCENT[d.background_tone ?? "ember"] ?? "#e11d2a",
-    });
-  }, [active, inView, domains]);
-
+export function DomainCabinet({ domains, heading: H = "h3" }: { domains: Domain[]; heading?: "h2" | "h3" }) {
   return (
-    <section
-      ref={ref}
-      id="domains"
-      className="story"
-      aria-labelledby="domains-title"
-      style={{ "--count": domains.length } as CSSProperties}
-    >
-      <div className="story__pin">
-        <div className="story__inner">
-          <h2 id="domains-title" className="story__label">
-            What I build
-          </h2>
-          <ol className="story__list">
-            {domains.map((d, i) => (
-              <li
-                key={d.id}
-                className={`story__item${i === active ? " is-active" : ""}`}
-                style={{ "--tone": getDomainTone(d.background_tone).accent } as CSSProperties}
-              >
-                <h3 className="story__title">{d.title}</h3>
-                <div className="story__detail">
-                  {d.description && <p className="story__text">{d.description}</p>}
-                  <ul className="tag-list" aria-label={`${d.title} tools`}>
-                    {d.tools.map((t) => (
-                      <li key={t} className="tag">
-                        {t}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </li>
-            ))}
-          </ol>
-          <div className="story__progress" aria-hidden="true">
-            {domains.map((d, i) => (
-              <span key={d.id} className={i <= active ? "is-on" : undefined} />
-            ))}
+    <ol className="cabinet">
+      {domains.map((d, i) => {
+        const work = domainWork[d.title.toLowerCase()];
+        return (
+        <li key={d.id} className="drawer" data-reveal>
+          <div className="drawer__front">
+            <span className="drawer__no" aria-hidden="true">
+              {String(i + 1).padStart(2, "0")}
+            </span>
+            <H className="drawer__label">{d.title}</H>
+            {work ? (
+              <span className="drawer__count dymo">{work.done.length} shipped</span>
+            ) : (
+              <span className="drawer__pull" aria-hidden="true" />
+            )}
           </div>
-        </div>
+          <div className="drawer__body">
+            {d.description && <p className="drawer__text">{d.description}</p>}
+            {d.tools.length > 0 && (
+              <ul className="drawer__tools" aria-label={`${d.title} tools`}>
+                {d.tools.map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+              </ul>
+            )}
+            {work && (
+              <>
+                <p className="drawer__done-head">Shipped here</p>
+                <ul className="drawer__done">
+                  {work.done.map((w) => (
+                    <li key={w.title}>
+                      {w.slug ? (
+                        <Link href={projectPath(w.slug)} className="drawer__done-link">
+                          {w.title}
+                        </Link>
+                      ) : (
+                        <span className="drawer__done-title">{w.title}</span>
+                      )}
+                      <span className="drawer__done-note">{w.note}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="drawer__meme hand">
+                  {work.meme.line}{" "}
+                  <span className="ml" lang="ml">
+                    {work.meme.ml}
+                  </span>{" "}
+                  <span className="drawer__gloss">({work.meme.gloss})</span>
+                </p>
+              </>
+            )}
+          </div>
+        </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+/** Home: the domain-hopper story. He jumps domains to learn whatever is fun right now. */
+export function DomainsStory({ domains }: { domains: Domain[] }) {
+  return (
+    <section id="domains" className="band domains" aria-labelledby="domains-title">
+      <div className="domains__inner">
+        <SectionHead
+          id="domains"
+          label="Domains"
+          title="I hop domains on purpose"
+          lede="Whatever is fun to learn right now: from the API that charges a card to the drone that sprays a field."
+          sticker={<Ml text="പഠിക്കാൻ രസമാണ്" gloss="learning is fun" />}
+        />
+        <p className="cabinet__note hand" aria-hidden="true">
+          drawers currently open: all of them
+        </p>
+        <DomainCabinet domains={domains} />
       </div>
     </section>
   );

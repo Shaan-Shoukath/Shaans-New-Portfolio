@@ -31,7 +31,7 @@ export function Writing({ posts, limit, level }: { posts: Blog[]; limit?: number
       }
     >
       {shown.length === 0 ? (
-        <p className="writing__empty">The first posts are on the way.</p>
+        <p className="writing__empty">The first posts are on the way. <span className="hand">(the drafts are in a notebook somewhere on this bench)</span></p>
       ) : (
         <ol className="journal">
           {shown.map((post) => (
