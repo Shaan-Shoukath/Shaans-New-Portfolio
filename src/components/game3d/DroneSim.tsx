@@ -684,6 +684,15 @@ export default function DroneSim({ onExit, onArcade }: { onExit(): void; onArcad
           )}
           <h2 className="sim-card__title">{(mode === "endless" ? ENDLESS_OVER : OVER)[result.cause].title}</h2>
           <p className="sim-card__text">{(mode === "endless" ? ENDLESS_OVER : OVER)[result.cause].line}</p>
+          {newBest ? (
+            <p className="sim-card__text">
+              <span lang="ml" className="ml">പൊളിച്ചു</span> <span className="sim-gloss">(polichu, &ldquo;nailed it&rdquo;)</span>
+            </p>
+          ) : result.cause === "crash" ? (
+            <p className="sim-card__text">
+              <span lang="ml" className="ml">കിളി പോയി</span> <span className="sim-gloss">(kili poyi, &ldquo;lost the plot&rdquo;)</span>
+            </p>
+          ) : null}
           {mode === "endless" ? (
             <p className="sim-card__stats">
               <span className="dymo dymo--orange">Score {result.score}</span>
