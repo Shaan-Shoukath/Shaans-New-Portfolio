@@ -113,6 +113,8 @@ export function SiteHeader({ resumeUrl }: { resumeUrl: string }) {
     let lastY = window.scrollY;
     const onScroll = () => {
       const y = window.scrollY;
+      // The last crumbs of a smooth scroll aren't a change of direction.
+      if (Math.abs(y - lastY) < 3 && y > 40) return;
       setSolid(y > 40);
       setHidden(y > 240 && y > lastY);
       lastY = y;

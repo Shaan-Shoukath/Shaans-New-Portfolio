@@ -340,6 +340,32 @@ export function homeJsonLd(content: PortfolioContent, faq: FaqItem[] = homeFaq) 
   };
 }
 
+/** /projects: the page as a collection, listing every case page in order. */
+export function projectsPageJsonLd(entries: ProjectEntry[]) {
+  const page = absoluteUrl("/projects");
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": page,
+    url: page,
+    name: "Projects by Shaan Shoukath",
+    inLanguage: "en-IN",
+    isPartOf: { "@id": `${siteConfig.url}/#website` },
+    about: { "@id": PERSON_ID },
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: entries.length,
+      itemListElement: entries.map((e, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        name: e.title,
+        description: e.answer,
+        url: absoluteUrl(`/projects/${e.slug}`),
+      })),
+    },
+  };
+}
+
 export function breadcrumbJsonLd(items: Array<{ name: string; path: string }>) {
   return {
     "@context": "https://schema.org",

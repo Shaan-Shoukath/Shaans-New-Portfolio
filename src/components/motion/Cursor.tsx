@@ -96,14 +96,14 @@ export function Cursor() {
       show(true);
     };
     // Content moves under a still pointer while scrolling: re-read what's under it.
-    let scrollQueued = false;
+    // At most ten times a second: hit-testing the page on every scroll frame forces a layout.
+    let scrollQueued = 0;
     const onScroll = () => {
       if (scrollQueued || !c.classList.contains("is-visible")) return;
-      scrollQueued = true;
-      requestAnimationFrame(() => {
-        scrollQueued = false;
+      scrollQueued = window.setTimeout(() => {
+        scrollQueued = 0;
         inspect(document.elementFromPoint(x, y));
-      });
+      }, 100);
     };
     // Only the primary button presses the dot; the right-click menu swallows pointerup.
     const onDown = (e: PointerEvent) => {
@@ -136,6 +136,7 @@ export function Cursor() {
     root.addEventListener("pointerleave", onLeave);
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
+      window.clearTimeout(scrollQueued);
       show(false);
       release();
       root.classList.remove("has-cursor", "cursor-text");

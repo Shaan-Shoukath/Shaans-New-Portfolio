@@ -45,6 +45,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...projects.map((p) => ({
       url: absoluteUrl(projectPath(p.slug)),
       lastModified: updated,
+      // Screenshots, so image search can tie them to the project's page.
+      ...(p.image ? { images: [absoluteUrl(p.image)] } : {}),
       changeFrequency: "monthly" as const,
       priority: p.featured ? 0.8 : 0.6,
     })),

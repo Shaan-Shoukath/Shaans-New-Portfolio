@@ -56,6 +56,8 @@ export async function buildLlmsTxt(full: boolean) {
   lines.push(`- [Home](${u}/): overview, work, community, projects`);
   lines.push(`- [Projects](${u}/projects): open-source and shipped work`);
   lines.push(`- [Skills](${u}/skills): engineering domains and tools`);
+  lines.push(`- [Press](${u}/press): TinkerHub's videos and article about him`);
+  lines.push(`- [Resume](${u}/resume): roles, projects and skills on one page`);
   lines.push(`- [Contact](${u}/contact): email and collaboration`, "");
 
   const pageFor = (title: string) => {

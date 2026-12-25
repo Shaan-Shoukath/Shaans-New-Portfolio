@@ -23,9 +23,11 @@ const ROUTE: [number, number, number][] = [
   [-40, 22, 120],
 ];
 const LOOP_SECONDS = 95;
-// Full refresh on desktop (a 30 fps flyby looked choppy beside 60 fps scrolling); 30 fps on touch, for battery.
+// 60 fps on desktop, also on 120 Hz screens (30 looked choppy); 30 fps on touch, for battery.
 const FRAME_MS =
-  typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches ? 1000 / 30 : 0;
+  typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches ? 1000 / 30 : 1000 / 60;
+// Scrolling gets the GPU to itself: the flyby holds its frame until the page has settled.
+const SCROLL_REST_MS = 140;
 
 export function createAttract(host: HTMLElement, opts: { onFirstFrame(): void }) {
   const canvas = document.createElement("canvas");
@@ -70,6 +72,11 @@ export function createAttract(host: HTMLElement, opts: { onFirstFrame(): void })
     visible = e.isIntersecting;
   });
   io.observe(host);
+  let scrolledAt = -SCROLL_REST_MS;
+  const onScroll = () => {
+    scrolledAt = performance.now();
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
 
   let raf = 0;
   let last = 0;
@@ -102,7 +109,7 @@ export function createAttract(host: HTMLElement, opts: { onFirstFrame(): void })
 
   function frame(now: number) {
     raf = requestAnimationFrame(frame);
-    if (document.hidden || !visible) {
+    if (document.hidden || !visible || now - scrolledAt < SCROLL_REST_MS) {
       last = 0;
       return;
     }
@@ -120,7 +127,11 @@ export function createAttract(host: HTMLElement, opts: { onFirstFrame(): void })
   }
   // Start somewhere scenic, near the nets, instead of always at the first point.
   t = LOOP_SECONDS * 0.08;
-  raf = requestAnimationFrame(frame);
+  // Shaders compile off the main thread first, so the first frame doesn't freeze the page.
+  place(1 / 30);
+  void renderer.compileAsync(world.scene, camera).then(() => {
+    if (!destroyed) raf = requestAnimationFrame(frame);
+  });
 
   return {
     /** Where the camera is now, for the game's swoop. */
@@ -134,6 +145,7 @@ export function createAttract(host: HTMLElement, opts: { onFirstFrame(): void })
       cancelAnimationFrame(raf);
       observer.disconnect();
       io.disconnect();
+      window.removeEventListener("scroll", onScroll);
       world.dispose();
       renderer.dispose();
       renderer.forceContextLoss();

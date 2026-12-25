@@ -8,7 +8,7 @@ import { breadcrumbJsonLd, createPageMetadata } from "@/lib/seo";
 export const revalidate = 3600;
 
 export const metadata: Metadata = createPageMetadata({
-  title: "Resume: backend engineer and solution architect",
+  title: "Resume: backend and solution architect",
   description:
     "Resume of Shaan Shoukath: backend engineer at Lascade, solution architect at LNO Technologies, with work and community roles.",
   path: "/resume",
