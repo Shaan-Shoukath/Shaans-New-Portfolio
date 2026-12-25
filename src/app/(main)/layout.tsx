@@ -13,6 +13,7 @@ import "./bench/hero.css";
 import "./bench/projects.css";
 import "./bench/guestbook.css";
 import "./bench/press.css";
+import "./bench/motion.css";
 
 export default async function MainLayout({ children }: { children: React.ReactNode }) {
   // Same cached, cookie-less reads as the pages, so this keeps them static.

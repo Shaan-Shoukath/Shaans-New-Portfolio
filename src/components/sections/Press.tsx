@@ -10,6 +10,8 @@ import { Ml, SectionHead } from "./SectionHead";
  * for these lives in homeJsonLd (seo.ts), so this section must keep showing them.
  */
 export function Press({ level = "h2", full = false }: { level?: "h1" | "h2"; full?: boolean }) {
+  // On /press the section title is the h1, so the items are the next level down.
+  const ItemTitle = level === "h1" ? "h2" : "h3";
   return (
     <section id="press" className="band band--press" aria-labelledby="press-title">
       <SectionHead
@@ -29,7 +31,7 @@ export function Press({ level = "h2", full = false }: { level?: "h1" | "h2"; ful
               <p className="press__meta">
                 {v.publisher} · YouTube · <time dateTime={v.date}>{v.dateLabel}</time>
               </p>
-              <h3 className="press__title">{v.heading}</h3>
+              <ItemTitle className="press__title">{v.heading}</ItemTitle>
               <p className="press__blurb">{v.blurb}</p>
               <a className="press__link" href={v.url} target="_blank" rel="noopener" data-track={`press-${v.id}`}>
                 Watch on YouTube <ArrowUpRight aria-hidden="true" />
@@ -48,7 +50,7 @@ export function Press({ level = "h2", full = false }: { level?: "h1" | "h2"; ful
             <p className="press__stamp" aria-hidden="true">
               {a.stamp}
             </p>
-            <h3 className="press__title">{a.heading}</h3>
+            <ItemTitle className="press__title">{a.heading}</ItemTitle>
             <p className="press__blurb">{a.blurb}</p>
             <p className="press__byline">By {a.author}</p>
             <a className="press__link" href={a.url} target="_blank" rel="noopener" data-track={`press-${a.id}`}>

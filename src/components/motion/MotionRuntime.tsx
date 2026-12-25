@@ -20,9 +20,9 @@ export const GAME_CLOSE = "game:close";
  * Page-wide motion, one island:
  *  - Lenis smooth scroll driven by GSAP's ticker and synced to ScrollTrigger
  *  - SplitText masked line reveals for [data-split] headings
- *  - Batched entrances for [data-reveal]
+ *  - One IntersectionObserver marks things as they arrive ([data-in]); motion.css animates them
  *  - Hero intro timeline, held until the first-visit loader lifts
- *  - The pinned projects gallery on desktop
+ *  - The projects stage on desktop: the mat holds still while the cards scroll across it
  *  - Lenis pauses while the hero game is open (game:open / game:close)
  * Everything is visible by default; JS only adds motion on top. Reduced
  * motion skips it all.
@@ -49,7 +49,7 @@ export function MotionRuntime() {
     if (finePointer) {
       // lerp (frame-rate independent damping) glides through trackpad and wheel input alike;
       // the old fixed-duration tween restarted on every wheel tick and stuttered on trackpads.
-      lenis = new Lenis({ lerp: 0.1, smoothWheel: true, wheelMultiplier: 1 });
+      lenis = new Lenis({ lerp: 0.14, smoothWheel: true, wheelMultiplier: 1 });
       (window as LenisWindow).__lenis = lenis;
       lenis.on("scroll", ScrollTrigger.update);
       const tick = (time: number) => lenis?.raf(time * 1000);
@@ -73,6 +73,11 @@ export function MotionRuntime() {
     });
 
     const ctx = gsap.context(() => {
+      // ── Projects: the stage sticks, the cards move sideways ──
+      // First, because it changes the page height every later trigger is measured against.
+      const mm = gsap.matchMedia();
+      mm.add("(min-width: 1024px)", () => pinGallery(lenis));
+
       // ── Hero intro ──
       const heroTitle = document.querySelector<HTMLElement>('[data-split="hero"]');
       if (heroTitle) {
@@ -88,7 +93,9 @@ export function MotionRuntime() {
           })
           // Slide only, no fade: the brief is the LCP element, and an opacity-0 start would
           // delay LCP until the fade ends (measured 3.6s on a repeat visit).
-          .from([".hero__name", ".hero__desc"], { y: 24, duration: 1, ease: "expo.out", stagger: 0.12 }, 0.2);
+          .from([".hero__name", ".hero__desc"], { y: 24, duration: 1, ease: "expo.out", stagger: 0.12 }, 0.2)
+          .from(".handheld", { y: 70, rotation: 9, duration: 1.3, ease: "expo.out" }, 0.25)
+          .from(".hero__caption", { scale: 0, rotation: -25, duration: 0.6, ease: "back.out(2)" }, 1);
 
         const play = () => tl.play();
         if (root.classList.contains("intro-running")) {
@@ -96,6 +103,14 @@ export function MotionRuntime() {
           cleanups.push(() => window.removeEventListener(INTRO_DONE, play));
         } else play();
         cleanups.push(() => split.revert());
+
+        // The handheld drifts up a little faster than the text as the hero leaves.
+        gsap.to(".hero__play", {
+          y: -70,
+          ease: "none",
+          scrollTrigger: { trigger: "#hero", start: "top top", end: "bottom top", scrub: true },
+        });
+        if (finePointer) cleanups.push(tiltHandheld());
       }
 
       // ── Chapter titles: masked line reveals ──
@@ -112,50 +127,6 @@ export function MotionRuntime() {
               stagger: 0.08,
               scrollTrigger: { trigger: el, start: "top 88%", once: true },
             });
-          },
-        });
-      });
-
-      // ── Generic entrances, batched so siblings stagger together ──
-      const reveals = gsap.utils.toArray<HTMLElement>("[data-reveal]");
-      gsap.set(reveals, { autoAlpha: 0, y: 28 });
-      ScrollTrigger.batch(reveals, {
-        start: "top 90%",
-        once: true,
-        onEnter: (batch) =>
-          gsap.to(batch, { autoAlpha: 1, y: 0, duration: 0.9, ease: "power3.out", stagger: 0.07, overwrite: true, force3D: true }),
-      });
-
-      // ── Projects: pinned horizontal gallery on desktop ──
-      const mm = gsap.matchMedia();
-      mm.add("(min-width: 1024px)", () => {
-        const gallery = document.querySelector<HTMLElement>("[data-gallery]");
-        const track = gallery?.querySelector<HTMLElement>(".gallery__track");
-        if (!gallery || !track) return;
-        const distance = () => Math.max(0, track.scrollWidth - window.innerWidth);
-        // Cards lean ("squeeze") with scroll speed, then settle flat.
-        // The track's transform belongs to the scroll tween, so the lean goes on the
-        // cards via a CSS variable (eased in CSS). Settles after scrolling stops.
-        let settle = 0;
-        const lean = (v: number) => {
-          track.style.setProperty("--lean", `${v.toFixed(2)}deg`);
-          window.clearTimeout(settle);
-          settle = window.setTimeout(() => track.style.setProperty("--lean", "0deg"), 140);
-        };
-        gsap.to(track, {
-          x: () => -distance(),
-          ease: "none",
-          scrollTrigger: {
-            trigger: gallery,
-            start: "center center",
-            end: () => `+=${distance()}`,
-            pin: true,
-            // Lenis already smooths the wheel; a scrub delay on top made it feel laggy.
-            scrub: true,
-            invalidateOnRefresh: true,
-            onUpdate: (self) => lean(gsap.utils.clamp(-5, 5, self.getVelocity() / -450)),
-            onLeave: () => lean(0),
-            onLeaveBack: () => lean(0),
           },
         });
       });
@@ -186,6 +157,7 @@ export function MotionRuntime() {
       });
     });
     cleanups.push(() => ctx.revert());
+    cleanups.push(watchEntrances());
 
     // Nav links decode on hover.
     const onHover = (e: Event) => {
@@ -204,6 +176,161 @@ export function MotionRuntime() {
   }, [pathname]);
 
   return null;
+}
+
+/** The heavy lines of the mat grid repeat every 160px (base.css). */
+const MAT_CELL = 160;
+
+/**
+ * Projects on desktop. `.stage` is made as tall as the sideways journey is long and
+ * `.stage__pin` sticks inside it (CSS sticky: the browser holds it, so it can't jitter).
+ * The pin paints its own copy of the mat, lined up with the page's grid, so the
+ * background stands still while the cards cross it. The travel is a whole number of grid
+ * cells, so the two grids still line up when the page moves on.
+ */
+function pinGallery(lenis: Lenis | null) {
+  const stage = document.querySelector<HTMLElement>("[data-stage]");
+  const pin = stage?.querySelector<HTMLElement>(".stage__pin");
+  const track = stage?.querySelector<HTMLElement>(".gallery__track");
+  const blade = stage?.querySelector<HTMLElement>(".stage__blade");
+  const count = stage?.querySelector<HTMLElement>(".stage__count");
+  if (!stage || !pin || !track || !blade || !count) return;
+
+  const total = track.children.length;
+  let distance = 0;
+  let travel = 0;
+  let top = 0;
+  const measure = () => {
+    stage.dataset.pinned = "";
+    distance = Math.max(0, track.scrollWidth - pin.clientWidth);
+    travel = Math.ceil(distance / MAT_CELL) * MAT_CELL;
+    const height = pin.offsetHeight;
+    // Taller than the window (short laptops): stick with the overflow split top and bottom.
+    top = Math.min(0, Math.round((window.innerHeight - height) / 2));
+    const pageY = stage.getBoundingClientRect().top + window.scrollY;
+    stage.style.height = `${height + travel}px`;
+    pin.style.top = `${top}px`;
+    pin.style.setProperty("--mat-y", `${-1 - (pageY % MAT_CELL)}px`);
+  };
+  measure();
+  ScrollTrigger.addEventListener("refreshInit", measure);
+
+  // Cards lean with scroll speed. Skewing the whole track looks the same as skewing each
+  // card, but it is one compositor transform instead of a restyle of every card.
+  const skew = gsap.quickTo(track, "skewX", { duration: 0.35, ease: "power2.out" });
+  const settle = gsap.delayedCall(0.12, () => skew(0)).pause();
+  let shown = -1;
+
+  const tl = gsap.timeline({
+    defaults: { ease: "none", duration: 1 },
+    scrollTrigger: {
+      trigger: stage,
+      start: () => `top ${top}px`,
+      end: () => `+=${travel}`,
+      // Lenis already smooths the wheel; a scrub delay on top made it feel laggy.
+      scrub: true,
+      invalidateOnRefresh: true,
+      onUpdate: (self) => {
+        skew(gsap.utils.clamp(-4, 4, self.getVelocity() / -500));
+        settle.restart(true);
+        const n = Math.round(self.progress * (total - 1)) + 1;
+        if (n === shown) return;
+        shown = n;
+        count.textContent = `${String(n).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
+      },
+    },
+  });
+  tl.to(track, { x: () => -distance }, 0).fromTo(blade, { x: 0, xPercent: -100 }, { x: 0, xPercent: 0 }, 0);
+
+  // Tabbing to a card that is off to the side scrolls the page to where it is on screen.
+  const onFocus = (e: FocusEvent) => {
+    const target = e.target as HTMLElement;
+    const card = target.closest<HTMLElement>(".part");
+    const st = tl.scrollTrigger;
+    if (!card || !st || !distance || !target.matches(":focus-visible")) return;
+    const x = gsap.utils.clamp(0, distance, card.offsetLeft - (pin.clientWidth - card.offsetWidth) / 2);
+    const y = st.start + (x / distance) * travel;
+    // A frame later and at once: the browser's own focus scroll would cancel a glide.
+    requestAnimationFrame(() => {
+      if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
+      else window.scrollTo({ top: y });
+    });
+  };
+  track.addEventListener("focusin", onFocus);
+
+  return () => {
+    ScrollTrigger.removeEventListener("refreshInit", measure);
+    track.removeEventListener("focusin", onFocus);
+    settle.kill();
+    delete stage.dataset.pinned;
+    stage.style.height = "";
+    pin.style.top = "";
+    pin.style.removeProperty("--mat-y");
+    gsap.set([track, blade], { clearProps: "transform" });
+  };
+}
+
+/** The handheld turns a few degrees towards the pointer while the hero is under it. */
+function tiltHandheld() {
+  const hero = document.getElementById("hero");
+  const device = hero?.querySelector<HTMLElement>(".handheld");
+  if (!hero || !device) return () => {};
+  gsap.set(device, { transformPerspective: 900 });
+  const rx = gsap.quickTo(device, "rotationX", { duration: 0.6, ease: "power2.out" });
+  const ry = gsap.quickTo(device, "rotationY", { duration: 0.6, ease: "power2.out" });
+  const move = (e: PointerEvent) => {
+    ry((e.clientX / window.innerWidth - 0.5) * 12);
+    rx((e.clientY / window.innerHeight - 0.5) * -9);
+  };
+  const leave = () => {
+    rx(0);
+    ry(0);
+  };
+  hero.addEventListener("pointermove", move, { passive: true });
+  hero.addEventListener("pointerleave", leave);
+  return () => {
+    hero.removeEventListener("pointermove", move);
+    hero.removeEventListener("pointerleave", leave);
+  };
+}
+
+/** Everything with an entrance in motion.css. */
+const ENTRANCES = [
+  "[data-reveal]", ".part", ".taped", ".repo", ".journal li",
+  ".bench-head__index", ".bench-head__note", ".sec-head__sticker",
+  ".ledger__index", ".ledger__count", ".ledger__note", ".statement__org",
+  ".press__video", ".press__cutting", ".press__stamp", ".parcel",
+].join(",");
+
+/**
+ * Marks each element once, as it comes on screen; motion.css does the rest with
+ * transform and opacity, off the main thread. What is on screen at the start is marked
+ * "still" so it never blinks, and nothing is hidden until this has run.
+ */
+function watchEntrances() {
+  const root = document.documentElement;
+  const all = document.querySelectorAll<HTMLElement>(ENTRANCES);
+  let first = true;
+  const io = new IntersectionObserver(
+    (entries) => {
+      let i = 0;
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        const el = e.target as HTMLElement;
+        if (!first) el.style.setProperty("--i", String(Math.min(i++, 8)));
+        el.dataset.in = first ? "still" : "go";
+        io.unobserve(el);
+      }
+      if (first) root.classList.add("motion-on");
+      first = false;
+    },
+    { rootMargin: "0px 0px -8% 0px" }
+  );
+  all.forEach((el) => io.observe(el));
+  return () => {
+    io.disconnect();
+    root.classList.remove("motion-on");
+  };
 }
 
 /** Smooth-scroll to an in-page anchor, through Lenis when it's running. */

@@ -94,6 +94,8 @@ export async function Projects({
   projects: Project[];
   level?: "h1" | "h2";
 }) {
+  // On /projects the section title is the h1, so the cards are the next level down.
+  const CardTitle = level === "h1" ? "h2" : "h3";
   const featured = projects.filter((p) => p.featured);
   const products = Object.entries(workProducts)
     .filter(([company]) => company === "Lascade" || company === "LNO Technologies")
@@ -144,8 +146,11 @@ export async function Projects({
         <span className="ml" lang="ml">ഇത് പോരേ അളിയാ?</span> (isn&apos;t this enough, bro?)
       </p>
 
-      {/* ≥1024px with motion: pinned and driven sideways by scroll (MotionRuntime).
-          Otherwise a native swipe row with scroll-snap; the next part peeks in. */}
+      {/* ≥1024px with motion: the stage sticks, its mat stands still and scroll drives the
+          cards sideways (pinGallery in MotionRuntime). Otherwise a native swipe row with
+          scroll-snap; the next part peeks in. */}
+      <div className="stage" data-stage>
+      <div className="stage__pin">
       <div className="gallery" data-gallery>
         <ol className="gallery__track">
           {panels.map((p, i) => {
@@ -170,12 +175,13 @@ export async function Projects({
                     {p.image ? (
                       <Image
                         src={p.image}
-                        alt=""
+                        alt={`Screenshot of ${p.title}`}
                         fill
                         sizes="(max-width: 1023px) 84vw, 30rem"
                         className="part__img"
-                        // Only the first two can be on screen when the row arrives.
-                        loading={i < 2 ? "eager" : "lazy"}
+                        // Eager only where the row is near the top (/projects). On the home page it is far
+                        // down, and eager images are preloaded ahead of the hero.
+                        loading={level === "h1" && i < 2 ? "eager" : "lazy"}
                         decoding="async"
                       />
                     ) : (
@@ -184,9 +190,9 @@ export async function Projects({
                   </Link>
 
                   <div className="part__tag tag">
-                    <h3 className="part__title">
+                    <CardTitle className="part__title">
                       <Link href={href}>{p.title}</Link>
-                    </h3>
+                    </CardTitle>
                     {p.role && <p className="part__role hand">{p.role}</p>}
                   </div>
 
@@ -214,6 +220,15 @@ export async function Projects({
             );
           })}
         </ol>
+      </div>
+      {/* A tape measure pulls out as the row goes by. */}
+      <div className="stage__tape" aria-hidden="true">
+        <span className="stage__slot">
+          <span className="stage__blade" />
+        </span>
+        <span className="stage__count dymo">{`01 / ${String(panels.length).padStart(2, "0")}`}</span>
+      </div>
+      </div>
       </div>
     </section>
   );

@@ -19,10 +19,50 @@
   rotate: -1deg;
 }
 
-/* ─── Gallery: a native swipe row everywhere; MotionRuntime pins it at ≥1024px.
-   Pinned = ScrollTrigger wrapped it in .pin-spacer, then the track moves by transform. ─── */
+/* ─── Stage: at ≥1024px MotionRuntime sets [data-pinned], the stage's height and --mat-y.
+   The pin then sticks for the whole sideways journey and paints its own mat, lined up
+   with the page's, so the background holds still while the cards cross it. ─── */
+.stage { margin-inline: calc(var(--gutter) * -1); }
+.stage__tape { display: none; }
+.stage[data-pinned] .stage__pin {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100vh;
+  overflow: clip;
+  background-color: var(--mat);
+  background-image: var(--mat-grid);
+  background-size: var(--mat-grid-size);
+  background-position: -1px var(--mat-y, -1px);
+}
+.stage[data-pinned] .stage__tape {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  width: 100%;
+  max-width: var(--max);
+  margin-inline: auto;
+  padding: 0 var(--gutter) var(--s-4);
+}
+/* Short laptop screens: the print gives up height so the whole card fits on the stage. */
+.stage[data-pinned] .part__print { aspect-ratio: auto; height: clamp(7rem, calc(100vh - 35rem), 17rem); }
+.stage__slot { flex: 1; height: 0.7rem; overflow: hidden; border-radius: 2px; background: var(--mat-2); }
+.stage__blade {
+  display: block;
+  height: 100%;
+  background:
+    repeating-linear-gradient(90deg, var(--accent-ink) 0 1.5px, transparent 1.5px 50px),
+    repeating-linear-gradient(90deg, var(--accent-ink) 0 1px, transparent 1px 10px) 0 100% / 100% 45% no-repeat,
+    var(--accent);
+  transform: translateX(-100%);
+  will-change: transform;
+}
+.stage__count { min-width: 6.2rem; justify-content: center; font-variant-numeric: tabular-nums; }
+
+/* ─── Gallery: a native swipe row, or the moving part of the pinned stage. ─── */
 .gallery {
-  margin-inline: calc(var(--gutter) * -1);
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
@@ -31,7 +71,8 @@
   scrollbar-width: none;
 }
 .gallery::-webkit-scrollbar { display: none; }
-.pin-spacer > .gallery { overflow: hidden; scroll-snap-type: none; }
+/* The pin clips instead (clip, not hidden: focusing a link must not scroll it sideways). */
+.stage[data-pinned] .gallery { overflow: visible; scroll-snap-type: none; }
 
 .gallery__track {
   display: flex;
@@ -46,10 +87,9 @@
   flex-direction: row;
   overflow: visible;
   scroll-snap-type: none;
-  will-change: auto;
 }
 /* Only the pinned desktop track is moved by transform. */
-.pin-spacer .gallery__track { will-change: transform; }
+.stage[data-pinned] .gallery__track { will-change: transform; padding-block: var(--s-6) var(--s-5); }
 /* Flex rows drop their end padding from scrollWidth; a real spacer keeps the end gutter. */
 .gallery__track::after { display: block; content: ""; flex: 0 0 1px; margin-left: calc(var(--gutter) - var(--gap) - 1px); }
 
@@ -59,9 +99,6 @@
   display: flex;
   width: min(84vw, 26rem);
   scroll-snap-align: start;
-  /* MotionRuntime leans the cards with scroll speed (--lean on the track). */
-  transform: skewX(var(--lean, 0deg));
-  transition: transform 0.6s var(--ease-out);
 }
 @media (min-width: 1024px) { .part { width: clamp(24rem, 31vw, 30rem); } }
 
@@ -71,7 +108,8 @@
   flex-direction: column;
   padding: var(--s-3) var(--s-3) var(--s-5);
   border-radius: 2px;
-  transition: transform 0.45s var(--ease-out), box-shadow 0.45s var(--ease-out);
+  /* Not the shadow: cards pass under a still pointer while scrolling, and easing it repaints every frame. */
+  transition: transform 0.45s var(--ease-out);
 }
 /* Picking the part up: it straightens and lifts off the mat. */
 .part__sheet:hover,
@@ -89,7 +127,7 @@
   background: var(--paper-2);
   outline: 1px solid var(--rule);
 }
-.part__img { object-fit: cover; object-position: top center; filter: saturate(0.92) contrast(1.02); }
+.part__img { object-fit: cover; object-position: top center; }
 .part__blank {
   position: absolute;
   inset: 0;
@@ -397,7 +435,7 @@
   .part__sheet:hover { transform: rotate(var(--tilt)); box-shadow: var(--shadow-paper); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .part, .part__sheet, .part__link, .case__pager svg { transition: none; }
+  .part__sheet, .part__link, .case__pager svg { transition: none; }
   .part__sheet:hover, .part__sheet:focus-within { transform: rotate(var(--tilt)); }
   .part__link:hover, .part__link:active { transform: none; }
 }

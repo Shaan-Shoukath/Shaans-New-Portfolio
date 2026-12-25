@@ -100,16 +100,24 @@ body { background: var(--mat); color: var(--mat-ink); font-family: var(--f-body)
 ::selection { background: var(--accent); color: var(--accent-ink); }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
 
-/* ─── The mat: fine 1cm grid + heavier 5cm lines, on the whole public page ─── */
+/* The mat's printed grid, shared by the page and the pinned projects stage. */
+:root {
+  --mat-grid-size: 160px 160px, 160px 160px, 32px 32px, 32px 32px;
+}
 .bench {
-  min-height: 100svh;
-  background-color: var(--mat);
-  background-image:
+  --mat-grid:
     linear-gradient(var(--mat-line-strong) 1px, transparent 1px),
     linear-gradient(90deg, var(--mat-line-strong) 1px, transparent 1px),
     linear-gradient(var(--mat-line) 1px, transparent 1px),
     linear-gradient(90deg, var(--mat-line) 1px, transparent 1px);
-  background-size: 160px 160px, 160px 160px, 32px 32px, 32px 32px;
+}
+
+/* ─── The mat: fine 1cm grid + heavier 5cm lines, on the whole public page ─── */
+.bench {
+  min-height: 100svh;
+  background-color: var(--mat);
+  background-image: var(--mat-grid);
+  background-size: var(--mat-grid-size);
   background-position: -1px -1px;
 }
 

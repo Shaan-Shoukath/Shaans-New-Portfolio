@@ -1,0 +1,70 @@
+/* Entrances. MotionRuntime (watchEntrances) adds html.motion-on, then [data-in="go"] to each
+   element as it comes on screen, with --i for its place in the batch. "still" = it was on
+   screen from the start, so it doesn't move.
+   Rules: transform, opacity and small clip-paths only, one-shot, nothing endless. Keyframes
+   have only a `from`, so everything ends in its normal style and hover states keep working.
+   Without JS, or with reduced motion, .motion-on never appears and nothing here applies. */
+
+.motion-on :is(
+  [data-reveal], .repo, .journal li, .bench-head__index, .bench-head__note, .sec-head__sticker,
+  .ledger__index, .ledger__count, .ledger__note, .statement__org,
+  .press__video, .press__cutting, .press__stamp, .parcel
+):not([data-in]),
+.motion-on .part:not([data-in]) .part__sheet { opacity: 0; }
+
+/* Rows and blocks: rise into place. */
+.motion-on :is([data-reveal], .repo, .journal li)[data-in="go"] {
+  animation: rise 0.8s var(--ease-out) calc(var(--i, 0) * 60ms) backwards;
+}
+@keyframes rise { from { opacity: 0; transform: translateY(28px); } }
+
+/* Drawers: slid out of the cabinet. */
+.motion-on .drawer[data-in="go"] { animation-name: drawer-out; }
+@keyframes drawer-out { from { opacity: 0; transform: translateY(-34px) scale(0.96); } }
+
+/* Paper: dropped on the mat, a little more crooked than it ends up. */
+.motion-on .part[data-in="go"] .part__sheet,
+.motion-on :is(.press__video, .press__cutting, .parcel)[data-in="go"] {
+  animation: paper-drop 0.85s var(--ease-out) calc(var(--i, 0) * 80ms) backwards;
+}
+@keyframes paper-drop {
+  from { opacity: 0; transform: translateY(56px) rotate(calc(var(--tilt, 0deg) + 6deg)) scale(1.05); }
+}
+
+/* Tape: pressed down across the edge once the paper is there. */
+.motion-on .taped:not([data-in])::before { scale: 0 1; }
+.motion-on .taped[data-in="go"]::before { animation: tape-down 0.4s var(--ease-out) 0.4s backwards; }
+@keyframes tape-down { from { scale: 0 1; } }
+
+/* Label strips: fed out of the label maker in clicks. */
+.motion-on :is(.bench-head__index, .ledger__index, .ledger__count, .statement__org)[data-in="go"] {
+  animation: label-print 0.55s steps(14) calc(var(--i, 0) * 60ms) backwards;
+}
+@keyframes label-print {
+  from { clip-path: inset(-10% 100% -10% 0); }
+  to { clip-path: inset(-10% -2% -20% 0); }
+}
+
+/* Marker notes: written left to right. */
+.motion-on :is(.bench-head__note, .ledger__note)[data-in="go"] {
+  animation: marker-write 1s cubic-bezier(0.4, 0, 0.3, 1) 0.25s backwards;
+}
+@keyframes marker-write {
+  from { clip-path: inset(-20% 100% -20% -5%); }
+  to { clip-path: inset(-20% -5% -20% -5%); }
+}
+
+/* Stickers and the press stamp: slapped on. */
+.motion-on .sec-head__sticker[data-in="go"],
+.motion-on .part[data-in="go"] .part__sticker { animation: slap 0.32s cubic-bezier(0.5, 0, 0.9, 0.5) 0.6s backwards; }
+.motion-on .press__stamp[data-in="go"] { animation: slap 0.28s cubic-bezier(0.5, 0, 0.9, 0.5) 0.9s backwards; }
+@keyframes slap { from { opacity: 0; scale: 1.9; } }
+
+/* The luggage tag swings on its string. */
+.part__tag { transform-origin: 0.9rem 50%; }
+.motion-on .part[data-in="go"] .part__tag { animation: tag-swing 0.9s var(--ease-out) 0.3s backwards; }
+@keyframes tag-swing { 0% { rotate: -13deg; } 45% { rotate: 5deg; } }
+
+@media print {
+  .motion-on :is([data-reveal], .repo, .part__sheet, .press__video, .press__cutting, .parcel, .bench-head__note, .bench-head__index) { opacity: 1 !important; }
+}

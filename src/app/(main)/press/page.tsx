@@ -6,9 +6,9 @@ import { pressArticles, pressVideos } from "@/content/press";
 import { PERSON_ID, absoluteUrl, breadcrumbJsonLd, createPageMetadata, videoNodeId } from "@/lib/seo";
 
 export const metadata: Metadata = createPageMetadata({
-  title: "Press: Meet the Maker videos and Maker of the Month",
+  title: "Press: Meet the Maker, Maker of the Month",
   description:
-    "Shaan Shoukath in the press: TinkerHub's Meet the Maker interview and its extended cut with Fake Shaan, and the Maker of the Month (Oct '26) profile on open-source tools for makerspaces.",
+    "Shaan Shoukath in the press: TinkerHub's two Meet the Maker videos, one with Fake Shaan, and the Maker of the Month (Oct '26) profile.",
   path: "/press",
 });
 
